@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tinta: #0f172a;
+  --color-acento: #fbbf24;
+  --color-acento-oscuro: #b45309;
+  --color-wa: #15803d;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-base font-semibold transition-colors;
+}
+@utility btn-acento {
+  @apply btn bg-acento text-tinta hover:bg-amber-300;
+}
+@utility btn-wa {
+  @apply btn bg-wa text-white hover:bg-green-800;
+}
+@utility btn-claro {
+  @apply btn border border-slate-300 bg-white text-tinta hover:bg-slate-100;
+}
+@utility btn-oscuro {
+  @apply btn bg-tinta text-white hover:bg-slate-700;
+}
+
+.prosa h2 {
+  @apply mt-8 mb-3 text-xl font-bold;
+}
+.prosa p,
+.prosa ul {
+  @apply mb-4 leading-relaxed text-slate-700;
+}
+.prosa ul {
+  @apply list-disc pl-6;
+}
+.prosa a {
+  @apply text-blue-700 underline;
+}

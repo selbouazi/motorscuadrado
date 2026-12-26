@@ -1,0 +1,64 @@
+{
+  "_ayuda": "Fichero de configuración del negocio. Edita los valores entre comillas y vuelve a publicar. Las horas van en formato 24 h (\"09:30\"). Las fechas, en formato año-mes-día (\"2026-12-25\").",
+
+  "nombre": "Motos Cuadrado",
+  "telefono": "977 67 48 54",
+  "telefonoInternacional": "+34977674854",
+  "_whatsapp_ayuda": "Número de WhatsApp con prefijo de país y sin espacios ni '+', p. ej. 34600111222. Si está vacío, los botones de WhatsApp no se muestran.",
+  "whatsapp": "",
+  "email": "",
+
+  "direccion": {
+    "calle": "Avinguda de Barcelona, 187-193",
+    "codigoPostal": "43881",
+    "localidad": "Cunit",
+    "provincia": "Tarragona",
+    "pais": "ES"
+  },
+  "coordenadas": { "lat": 41.19899, "lng": 1.63537 },
+  "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Motos+Cuadrado+Cunit",
+
+  "valoracion": { "media": 4.8, "numero": 178 },
+
+  "marcas": ["KYMCO"],
+  "concesionarioOficialKymco": false,
+
+  "horario": {
+    "lunes": [["09:30", "13:30"], ["16:00", "20:00"]],
+    "martes": [["09:30", "13:30"], ["16:00", "20:00"]],
+    "miercoles": [["09:30", "13:30"], ["16:00", "20:00"]],
+    "jueves": [["09:30", "13:30"], ["16:00", "20:00"]],
+    "viernes": [["09:30", "13:30"], ["16:00", "20:00"]],
+    "sabado": [],
+    "domingo": []
+  },
+
+  "_cierres_ayuda": "Días de cierre extraordinario (vacaciones, festivos). 'hasta' es opcional si es un solo día. El indicador 'Abierto ahora' los tiene en cuenta.",
+  "cierres": [
+    { "desde": "2026-12-25", "motivo": { "es": "Navidad", "ca": "Nadal" } },
+    { "desde": "2027-01-01", "motivo": { "es": "Año Nuevo", "ca": "Cap d'Any" } },
+    { "desde": "2027-01-06", "motivo": { "es": "Reyes", "ca": "Reis" } }
+  ],
+
+  "formulario": {
+    "_ayuda": "Clave de acceso de Web3Forms (https://web3forms.com): se crea gratis con el correo del taller y las citas llegan a ese correo.",
+    "web3formsAccessKey": ""
+  },
+
+  "analitica": {
+    "_ayuda": "Dominio registrado en Plausible (analítica sin cookies). Si está vacío no se carga analítica ni se muestra el banner.",
+    "plausibleDominio": ""
+  },
+
+  "legal": {
+    "titular": "[PENDIENTE: razón social]",
+    "cif": "[PENDIENTE: CIF/NIF]",
+    "domicilio": "[PENDIENTE: domicilio legal]",
+    "registro": ""
+  },
+
+  "redes": {
+    "instagram": "",
+    "facebook": ""
+  }
+}

@@ -1,0 +1,233 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { routes, ui, type Lang, type RouteKey } from '../lib/i18n';
+import {
+  negocio, telHref, whatsappHref, comoLlegarUrl, direccionLinea,
+  horarioResumen, cierresProximos, estadoConfig, jsonLd,
+} from '../lib/negocio';
+
+interface Props {
+  lang: Lang;
+  page: RouteKey;
+  title: string;
+  description: string;
+}
+const { lang, page, title, description } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'es' ? 'ca' : 'es';
+const site = Astro.site!.href;
+const abs = (path: string) => new URL(path, site).href;
+const canonical = abs(routes[page][lang]);
+const wa = whatsappHref(lang);
+const cierres = cierresProximos(lang).slice(0, 3);
+const navKeys = ['inicio', 'taller', 'venta', 'contacto'] as const;
+const plausible = negocio.analitica.plausibleDominio;
+const estadoTextos = {
+  abierto: t.abierto, cerrado: t.cerrado, cierraA: t.cierraA, abreA: t.abreA,
+  hoy: t.hoy, manana: t.manana, dias: t.diasCorto,
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={abs(routes[page].es)} />
+    <link rel="alternate" hreflang="ca" href={abs(routes[page].ca)} />
+    <link rel="alternate" hreflang="x-default" href={abs(routes[page].es)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'ca_ES'} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd(site))} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-slate-50 pb-20 font-sans text-tinta md:pb-0">
+    <a href="#contenido" class="sr-only z-50 rounded bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{t.skip}</a>
+
+    <header class="sticky top-0 z-40 bg-tinta text-white shadow">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+        <a href={routes.inicio[lang]} class="flex min-h-11 items-center gap-2 font-bold">
+          <span class="grid h-9 w-9 place-items-center rounded-md bg-acento text-sm text-tinta" aria-hidden="true">MC</span>
+          <span class="text-lg leading-tight">{negocio.nombre}</span>
+        </a>
+        <nav aria-label={t.menu} class="hidden md:block">
+          <ul class="flex gap-1">
+            {navKeys.map((k) => (
+              <li>
+                <a href={routes[k][lang]} class:list={['flex min-h-11 items-center rounded px-3 hover:bg-slate-700', page === k && 'bg-slate-700']} aria-current={page === k ? 'page' : undefined}>{t.nav[k]}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="flex items-center gap-2">
+          <a href={routes[page][other]} hreflang={other} lang={other} aria-label={t.otherLangLabel} class="flex min-h-11 items-center rounded px-2 text-sm underline-offset-4 hover:underline">{other.toUpperCase()}</a>
+          <a href={telHref} data-evento="llamada" class="btn-acento hidden px-4 md:inline-flex"><Icon name="phone" />{negocio.telefono}</a>
+        </div>
+      </div>
+      <nav aria-label={t.menu} class="border-t border-slate-700 md:hidden">
+        <ul class="mx-auto flex max-w-6xl justify-between px-2 text-sm">
+          {navKeys.map((k) => (
+            <li class="flex-1">
+              <a href={routes[k][lang]} class:list={['flex min-h-11 items-center justify-center', page === k && 'font-bold text-acento']} aria-current={page === k ? 'page' : undefined}>{t.nav[k]}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="bg-slate-800 text-sm">
+        <p class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-1.5" data-estado aria-live="polite">
+          <Icon name="clock" class="h-4 w-4 shrink-0" />
+          <span data-estado-texto>{horarioResumen(lang).map(([d, h]) => `${d}: ${h}`).join(' · ')}</span>
+        </p>
+      </div>
+    </header>
+
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-12 bg-tinta text-slate-200">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
+        <div>
+          <p class="text-lg font-bold text-white">{negocio.nombre}</p>
+          <p class="mt-1">{t.actividad}</p>
+          <address class="mt-3 not-italic">
+            {direccionLinea}<br />
+            <a href={telHref} data-evento="llamada" class="inline-flex min-h-11 items-center underline">{negocio.telefono}</a>
+            {negocio.email && <><br /><a href={`mailto:${negocio.email}`} class="underline">{negocio.email}</a></>}
+          </address>
+        </div>
+        <div>
+          <h2 class="font-bold text-white">{t.horario}</h2>
+          <dl class="mt-2 space-y-1">
+            {horarioResumen(lang).map(([d, h]) => (
+              <div class="flex flex-wrap gap-x-2"><dt class="font-medium">{d}:</dt><dd>{h}</dd></div>
+            ))}
+          </dl>
+          {cierres.length > 0 && (
+            <>
+              <h3 class="mt-4 font-bold text-white">{t.proximosCierres}</h3>
+              <ul class="mt-1 text-sm">{cierres.map((c) => <li>{c.texto}</li>)}</ul>
+            </>
+          )}
+        </div>
+        <div>
+          <ul class="space-y-1">
+            <li><a href={routes.avisoLegal[lang]} class="inline-flex min-h-11 items-center underline">{t.legal.avisoLegal}</a></li>
+            <li><a href={routes.privacidad[lang]} class="inline-flex min-h-11 items-center underline">{t.legal.privacidad}</a></li>
+            <li><a href={routes.cookies[lang]} class="inline-flex min-h-11 items-center underline">{t.legal.cookies}</a></li>
+          </ul>
+          {(negocio.redes.instagram || negocio.redes.facebook) && (
+            <p class="mt-3 flex gap-4">
+              {negocio.redes.instagram && <a href={negocio.redes.instagram} rel="noopener" class="underline">Instagram</a>}
+              {negocio.redes.facebook && <a href={negocio.redes.facebook} rel="noopener" class="underline">Facebook</a>}
+            </p>
+          )}
+          <p class="mt-4 text-sm text-slate-400">© {new Date().getFullYear()} {negocio.nombre}</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Barra de acciones fija en móvil -->
+    <div class="fixed inset-x-0 bottom-0 z-40 grid gap-px border-t border-slate-300 bg-slate-300 md:hidden" style={`grid-template-columns: repeat(${wa ? 3 : 2}, minmax(0, 1fr))`}>
+      <a href={telHref} data-evento="llamada" class="flex min-h-14 flex-col items-center justify-center bg-acento text-sm font-semibold text-tinta"><Icon name="phone" />{t.llamar}</a>
+      {wa && <a href={wa} data-evento="whatsapp" rel="noopener" class="flex min-h-14 flex-col items-center justify-center bg-wa text-sm font-semibold text-white"><Icon name="whatsapp" />{t.whatsapp}</a>}
+      <a href={comoLlegarUrl} data-evento="como-llegar" rel="noopener" class="flex min-h-14 flex-col items-center justify-center bg-white text-sm font-semibold"><Icon name="map" />{t.comoLlegar}</a>
+    </div>
+
+    {plausible && (
+      <div id="banner-cookies" hidden class="fixed inset-x-2 bottom-20 z-50 mx-auto max-w-xl rounded-lg border border-slate-300 bg-white p-4 shadow-lg md:bottom-4" role="region" aria-label={lang === 'es' ? 'Consentimiento de analítica' : "Consentiment d'analítica"}>
+        <p class="text-sm">
+          {lang === 'es'
+            ? 'Usamos una analítica sin cookies para contar visitas y clics en «Llamar» o «WhatsApp». ¿Nos lo permites?'
+            : 'Fem servir una analítica sense galetes per comptar visites i clics a «Trucar» o «WhatsApp». Ens ho permets?'}{' '}
+          <a href={routes.cookies[lang]} class="underline">{t.legal.cookies}</a>
+        </p>
+        <div class="mt-3 flex gap-2">
+          <button type="button" data-consent="si" class="btn-oscuro">{lang === 'es' ? 'Aceptar' : 'Acceptar'}</button>
+          <button type="button" data-consent="no" class="btn-claro">{lang === 'es' ? 'Rechazar' : 'Rebutjar'}</button>
+        </div>
+      </div>
+    )}
+
+    <script is:inline define:vars={{ cfg: estadoConfig, tx: estadoTextos }}>
+      // Indicador "Abierto ahora / Cerrado" en hora de Madrid, teniendo en cuenta cierres extraordinarios.
+      (function () {
+        var el = document.querySelector('[data-estado-texto]');
+        if (!el) return;
+        function partes(d) {
+          var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(d);
+          var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+          var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday);
+          return { iso: o.year + '-' + o.month + '-' + o.day, wd: wd, min: (+o.hour) * 60 + (+o.minute) };
+        }
+        function aMin(h) { var s = h.split(':'); return (+s[0]) * 60 + (+s[1]); }
+        function sinCero(h) { return h.replace(/^0/, ''); }
+        function cerradoExtra(iso) { return cfg.cierres.some(function (c) { return iso >= c[0] && iso <= c[1]; }); }
+        function tramos(wd, iso) { return cerradoExtra(iso) ? [] : cfg.horario[(wd + 6) % 7]; }
+        function pinta() {
+          var ahora = new Date();
+          var n = partes(ahora);
+          var hoy = tramos(n.wd, n.iso);
+          for (var i = 0; i < hoy.length; i++) {
+            if (n.min >= aMin(hoy[i][0]) && n.min < aMin(hoy[i][1])) {
+              el.innerHTML = '<strong class="text-green-300">' + tx.abierto + '</strong> · ' + tx.cierraA + ' ' + sinCero(hoy[i][1]);
+              return;
+            }
+          }
+          for (var d = 0; d < 15; d++) {
+            var f = partes(new Date(ahora.getTime() + d * 864e5));
+            var tr = tramos(f.wd, f.iso);
+            for (var j = 0; j < tr.length; j++) {
+              if (d > 0 || aMin(tr[j][0]) > n.min) {
+                var cuando = d === 0 ? tx.hoy : d === 1 ? tx.manana : tx.dias[f.wd];
+                el.innerHTML = '<strong class="text-red-300">' + tx.cerrado + '</strong> · ' + tx.abreA + ' ' + cuando + ' ' + sinCero(tr[j][0]);
+                return;
+              }
+            }
+          }
+          el.innerHTML = '<strong class="text-red-300">' + tx.cerrado + '</strong>';
+        }
+        pinta();
+        setInterval(pinta, 60000);
+      })();
+    </script>
+
+    <script is:inline define:vars={{ plausible }}>
+      // Medición de llamadas, WhatsApp y formularios (solo si hay analítica configurada y consentida).
+      (function () {
+        window.mcEvento = function (nombre) { if (window.plausible) window.plausible(nombre); };
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('[data-evento]');
+          if (a) window.mcEvento(a.getAttribute('data-evento'));
+        });
+        if (!plausible) return;
+        var KEY = 'mc-consentimiento';
+        function carga() {
+          window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+          var s = document.createElement('script');
+          s.defer = true; s.src = 'https://plausible.io/js/script.js'; s.setAttribute('data-domain', plausible);
+          document.head.appendChild(s);
+        }
+        var v = localStorage.getItem(KEY);
+        if (v === 'si') return carga();
+        if (v === 'no') return;
+        var b = document.getElementById('banner-cookies');
+        b.hidden = false;
+        b.addEventListener('click', function (e) {
+          var r = e.target.getAttribute && e.target.getAttribute('data-consent');
+          if (!r) return;
+          localStorage.setItem(KEY, r);
+          b.hidden = true;
+          if (r === 'si') carga();
+        });
+      })();
+    </script>
+  </body>
+</html>

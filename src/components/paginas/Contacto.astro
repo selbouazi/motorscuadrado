@@ -1,0 +1,64 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Acciones from '../Acciones.astro';
+import Mapa from '../Mapa.astro';
+import { routes, ui, type Lang } from '../../lib/i18n';
+import { negocio, telHref, direccionLinea, horarioFilas, cierresProximos } from '../../lib/negocio';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const es = lang === 'es';
+const cierres = cierresProximos(lang);
+const C = es
+  ? {
+      title: 'Contacto y horario | Motos Cuadrado, taller de motos en Cunit',
+      description: `Motos Cuadrado: ${direccionLinea}. Teléfono ${negocio.telefono}. Horario de lunes a viernes. Cómo llegar y mapa.`,
+      h1: 'Contacto, horario y cómo llegar',
+      cita: '¿Quieres pedir cita para el taller?',
+      citaCta: 'Pedir cita online',
+    }
+  : {
+      title: 'Contacte i horari | Motos Cuadrado, taller de motos a Cunit',
+      description: `Motos Cuadrado: ${direccionLinea}. Telèfon ${negocio.telefono}. Horari de dilluns a divendres. Com arribar-hi i mapa.`,
+      h1: 'Contacte, horari i com arribar-hi',
+      cita: 'Vols demanar cita per al taller?',
+      citaCta: 'Demanar cita en línia',
+    };
+---
+<Layout lang={lang} page="contacto" title={C.title} description={C.description}>
+  <div class="mx-auto max-w-6xl px-4 py-10">
+    <h1 class="text-3xl font-extrabold md:text-4xl">{C.h1}</h1>
+    <div class="mt-6"><Acciones lang={lang} /></div>
+
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
+      <div class="rounded-2xl bg-white p-6 shadow-sm">
+        <dl class="space-y-4">
+          <div><dt class="font-bold">{t.direccion}</dt><dd><address class="not-italic">{negocio.nombre}<br />{direccionLinea}</address></dd></div>
+          <div><dt class="font-bold">{t.telefono}</dt><dd><a href={telHref} data-evento="llamada" class="inline-flex min-h-11 items-center text-lg underline">{negocio.telefono}</a></dd></div>
+          {negocio.email && <div><dt class="font-bold">Email</dt><dd><a href={`mailto:${negocio.email}`} class="underline">{negocio.email}</a></dd></div>}
+        </dl>
+        <h2 class="mt-6 font-bold">{t.horario}</h2>
+        <table class="mt-2 w-full text-left">
+          <tbody>
+            {horarioFilas(lang).map(([d, h]) => (
+              <tr class="border-b border-slate-100"><th scope="row" class="py-1.5 pr-4 font-medium">{d}</th><td class="py-1.5">{h}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        {cierres.length > 0 && (
+          <>
+            <h2 class="mt-6 font-bold">{t.proximosCierres}</h2>
+            <ul class="mt-1 list-disc pl-5">{cierres.map((c) => <li>{c.texto}</li>)}</ul>
+          </>
+        )}
+      </div>
+      <div class="flex flex-col gap-4">
+        <Mapa lang={lang} />
+        <div class="rounded-2xl bg-amber-100 p-5">
+          <p class="font-semibold">{C.cita}</p>
+          <a href={`${routes.taller[lang]}#cita`} class="btn-oscuro mt-3">{C.citaCta}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>

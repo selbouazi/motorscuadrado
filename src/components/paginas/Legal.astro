@@ -1,0 +1,125 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { routes, type Lang } from '../../lib/i18n';
+import { negocio, direccionLinea } from '../../lib/negocio';
+interface Props { lang: Lang; tipo: 'avisoLegal' | 'privacidad' | 'cookies' }
+const { lang, tipo } = Astro.props;
+const es = lang === 'es';
+const L = negocio.legal;
+const analitica = !!negocio.analitica.plausibleDominio;
+const contacto = negocio.email ? `${negocio.email} / ${negocio.telefono}` : negocio.telefono;
+const titulos = {
+  avisoLegal: es ? 'Aviso legal' : 'Avís legal',
+  privacidad: es ? 'Política de privacidad' : 'Política de privacitat',
+  cookies: es ? 'Política de cookies' : 'Política de galetes',
+};
+const titulo = titulos[tipo];
+---
+<Layout lang={lang} page={tipo} title={`${titulo} | ${negocio.nombre}`} description={`${titulo} de la web de ${negocio.nombre} (Cunit).`}>
+  <article class="prosa mx-auto max-w-3xl px-4 py-10">
+    <h1 class="text-3xl font-extrabold">{titulo}</h1>
+
+    {tipo === 'avisoLegal' && (es ? (
+      <>
+        <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se informa de los datos del titular de esta web:</p>
+        <ul>
+          <li>Titular: {L.titular}</li>
+          <li>NIF/CIF: {L.cif}</li>
+          <li>Domicilio: {L.domicilio}</li>
+          <li>Establecimiento: {negocio.nombre}, {direccionLinea}</li>
+          <li>Contacto: {contacto}</li>
+          {L.registro && <li>Datos registrales: {L.registro}</li>}
+        </ul>
+        <h2>Uso de la web</h2>
+        <p>Esta web informa sobre los servicios de taller y la venta de motos de {negocio.nombre}. Los precios, modelos y disponibilidad son orientativos y deben confirmarse en el establecimiento.</p>
+        <h2>Propiedad intelectual</h2>
+        <p>Los textos, imágenes y el diseño de esta web pertenecen a su titular o se usan con permiso. Las marcas citadas pertenecen a sus respectivos propietarios.</p>
+        <h2>Responsabilidad</h2>
+        <p>El titular no se hace responsable del contenido de las webs externas enlazadas (por ejemplo, Google Maps o WhatsApp).</p>
+      </>
+    ) : (
+      <>
+        <p>En compliment de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic (LSSI-CE), s'informa de les dades del titular d'aquest web:</p>
+        <ul>
+          <li>Titular: {L.titular}</li>
+          <li>NIF/CIF: {L.cif}</li>
+          <li>Domicili: {L.domicilio}</li>
+          <li>Establiment: {negocio.nombre}, {direccionLinea}</li>
+          <li>Contacte: {contacto}</li>
+          {L.registro && <li>Dades registrals: {L.registro}</li>}
+        </ul>
+        <h2>Ús del web</h2>
+        <p>Aquest web informa sobre els serveis de taller i la venda de motos de {negocio.nombre}. Els preus, models i disponibilitat són orientatius i cal confirmar-los a l'establiment.</p>
+        <h2>Propietat intel·lectual</h2>
+        <p>Els textos, imatges i el disseny d'aquest web pertanyen al seu titular o s'utilitzen amb permís. Les marques citades pertanyen als seus respectius propietaris.</p>
+        <h2>Responsabilitat</h2>
+        <p>El titular no es fa responsable del contingut dels webs externs enllaçats (per exemple, Google Maps o WhatsApp).</p>
+      </>
+    ))}
+
+    {tipo === 'privacidad' && (es ? (
+      <>
+        <h2>Responsable del tratamiento</h2>
+        <p>{L.titular} ({L.cif}), {L.domicilio}. Contacto: {contacto}.</p>
+        <h2>Qué datos tratamos y para qué</h2>
+        <p>Solo los que nos das en el formulario de cita (nombre, teléfono, modelo de moto, motivo y franja preferida), para gestionar tu solicitud y llamarte para confirmarla. No los usamos para publicidad.</p>
+        <h2>Base legal</h2>
+        <p>Tu consentimiento, que das al marcar la casilla del formulario y que puedes retirar en cualquier momento.</p>
+        <h2>Conservación</h2>
+        <p>Conservamos los datos el tiempo necesario para atender la cita y, después, durante los plazos que exija la ley.</p>
+        <h2>Destinatarios</h2>
+        <p>No cedemos tus datos a terceros salvo obligación legal. El envío del formulario lo gestiona Web3Forms como encargado del tratamiento, que nos lo reenvía por correo electrónico.</p>
+        <h2>Tus derechos</h2>
+        <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad de tus datos escribiendo o llamando a {contacto}. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+      </>
+    ) : (
+      <>
+        <h2>Responsable del tractament</h2>
+        <p>{L.titular} ({L.cif}), {L.domicilio}. Contacte: {contacto}.</p>
+        <h2>Quines dades tractem i per a què</h2>
+        <p>Només les que ens dones al formulari de cita (nom, telèfon, model de moto, motiu i franja preferida), per gestionar la teva sol·licitud i trucar-te per confirmar-la. No les fem servir per a publicitat.</p>
+        <h2>Base legal</h2>
+        <p>El teu consentiment, que dones en marcar la casella del formulari i que pots retirar en qualsevol moment.</p>
+        <h2>Conservació</h2>
+        <p>Conservem les dades el temps necessari per atendre la cita i, després, durant els terminis que exigeixi la llei.</p>
+        <h2>Destinataris</h2>
+        <p>No cedim les teves dades a tercers llevat d'obligació legal. L'enviament del formulari el gestiona Web3Forms com a encarregat del tractament, que ens el reenvia per correu electrònic.</p>
+        <h2>Els teus drets</h2>
+        <p>Pots demanar l'accés, la rectificació, la supressió, l'oposició, la limitació i la portabilitat de les teves dades escrivint o trucant a {contacto}. Si creus que no hem atès bé la teva petició, pots reclamar davant l'Agència Espanyola de Protecció de Dades (aepd.es) o l'Autoritat Catalana de Protecció de Dades (apdcat.gencat.cat).</p>
+      </>
+    ))}
+
+    {tipo === 'cookies' && (es ? (
+      <>
+        <p>Esta web no instala cookies propias.</p>
+        <ul>
+          <li><strong>Mapa de Google:</strong> solo se carga si pulsas «Ver mapa». En ese momento Google puede instalar sus cookies, según su propia política (policies.google.com).</li>
+          <li><strong>Preferencia de analítica:</strong> si aceptas o rechazas la analítica, guardamos tu elección en el almacenamiento local del navegador para no volver a preguntarte.</li>
+          {analitica
+            ? <li><strong>Analítica:</strong> usamos Plausible, una analítica sin cookies que no recoge datos personales, solo si la aceptas en el aviso. Sirve para contar visitas y clics en «Llamar», «WhatsApp» y en el formulario.</li>
+            : <li><strong>Analítica:</strong> ahora mismo no usamos ninguna herramienta de analítica.</li>}
+        </ul>
+        <p>Puedes borrar las cookies y el almacenamiento local desde la configuración de tu navegador.</p>
+        <p><button type="button" class="btn-claro" data-reset-consent>Cambiar mi elección de analítica</button></p>
+      </>
+    ) : (
+      <>
+        <p>Aquest web no instal·la galetes pròpies.</p>
+        <ul>
+          <li><strong>Mapa de Google:</strong> només es carrega si prems «Veure el mapa». En aquell moment Google pot instal·lar les seves galetes, segons la seva pròpia política (policies.google.com).</li>
+          <li><strong>Preferència d'analítica:</strong> si acceptes o rebutges l'analítica, desem la teva elecció a l'emmagatzematge local del navegador per no tornar-te a preguntar.</li>
+          {analitica
+            ? <li><strong>Analítica:</strong> fem servir Plausible, una analítica sense galetes que no recull dades personals, només si l'acceptes a l'avís. Serveix per comptar visites i clics a «Trucar», «WhatsApp» i al formulari.</li>
+            : <li><strong>Analítica:</strong> ara mateix no fem servir cap eina d'analítica.</li>}
+        </ul>
+        <p>Pots esborrar les galetes i l'emmagatzematge local des de la configuració del navegador.</p>
+        <p><button type="button" class="btn-claro" data-reset-consent>Canviar la meva elecció d'analítica</button></p>
+      </>
+    ))}
+  </article>
+  <script is:inline>
+    document.querySelectorAll('[data-reset-consent]').forEach(function (b) {
+      b.addEventListener('click', function () { localStorage.removeItem('mc-consentimiento'); location.reload(); });
+    });
+  </script>
+</Layout>

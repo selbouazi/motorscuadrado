@@ -1,0 +1,34 @@
+---
+// Mapa de Google que solo se carga al pulsar (no instala cookies de Google sin acción del usuario).
+import { routes, type Lang } from '../lib/i18n';
+import { negocio } from '../lib/negocio';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { lat, lng } = negocio.coordenadas;
+const src = `https://maps.google.com/maps?q=${lat},${lng}&z=17&hl=${lang}&output=embed`;
+const es = lang === 'es';
+---
+<div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-200 md:aspect-video" data-mapa data-src={src}>
+  <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+    <p class="max-w-sm text-slate-700">
+      {es ? 'El mapa se carga desde Google Maps, que puede instalar cookies propias.' : 'El mapa es carrega des de Google Maps, que pot instal·lar galetes pròpies.'}
+      {' '}<a href={routes.cookies[lang]} class="underline">{es ? 'Más información' : 'Més informació'}</a>
+    </p>
+    <button type="button" class="btn-oscuro" data-mapa-cargar>{es ? 'Ver mapa' : 'Veure el mapa'}</button>
+  </div>
+</div>
+<script is:inline>
+  document.querySelectorAll('[data-mapa-cargar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var box = b.closest('[data-mapa]');
+      var f = document.createElement('iframe');
+      f.src = box.getAttribute('data-src');
+      f.title = 'Google Maps';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.className = 'absolute inset-0 h-full w-full border-0';
+      box.innerHTML = '';
+      box.appendChild(f);
+    });
+  });
+</script>

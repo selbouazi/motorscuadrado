@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+import { ui, type Lang } from '../lib/i18n';
+import { negocio } from '../lib/negocio';
+interface Props { lang: Lang; oscuro?: boolean }
+const { lang, oscuro = false } = Astro.props;
+const t = ui[lang];
+const { media, numero } = negocio.valoracion;
+---
+<a href={negocio.googleMapsUrl} rel="noopener" class:list={['inline-flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-3 py-1.5', oscuro ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-white text-tinta shadow-sm hover:bg-slate-100']}>
+  <span class="flex text-amber-400" aria-hidden="true">
+    {[1, 2, 3, 4, 5].map(() => <Icon name="star" class="h-5 w-5" />)}
+  </span>
+  <span class="font-semibold">{t.valoracion(media, numero)}</span>
+  <span class="sr-only">— {t.verResenas}</span>
+</a>
