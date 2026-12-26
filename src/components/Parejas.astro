@@ -1,0 +1,126 @@
+---
+// La pieza vieja y la nueva, una al lado de la otra. Se arrastra la línea.
+import Img from './Img.astro';
+import { type Lang } from '../lib/i18n';
+import { negocio } from '../lib/negocio';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const T = es
+  ? { h: 'Te enseñamos la pieza vieja y la nueva', p: 'Arrastra la línea y mira qué le hace el uso a cada una.', elige: 'Elige una pieza', vieja: 'Vieja', nueva: 'Nueva', compara: 'Cuánto se ve de la pieza vieja', op: 'Opinión de un cliente en Google' }
+  : { h: "T'ensenyem la peça vella i la nova", p: "Arrossega la línia i mira què li fa l'ús a cadascuna.", elige: 'Tria una peça', vieja: 'Vella', nueva: 'Nova', compara: 'Quant es veu de la peça vella', op: "Opinió d'un client a Google" };
+const pares = [
+  { id: 'pastillas', n: es ? 'Pastillas' : 'Pastilles',
+    v: es ? 'Apenas queda forro y la chapa está a punto de rozar el disco.' : 'Gairebé no queda folre i la xapa és a punt de fregar el disc.',
+    w: es ? 'Forro entero a los dos lados.' : 'Folre sencer a banda i banda.' },
+  { id: 'neumatico', n: es ? 'Neumático' : 'Pneumàtic',
+    v: es ? 'El dibujo ha llegado al testigo del surco y la goma se ha cuarteado.' : 'El dibuix ha arribat al testimoni del solc i la goma s\'ha clivellat.',
+    w: es ? 'Surco hondo y todavía con los pelillos del molde.' : 'Solc fondo i encara amb els pèls del motlle.' },
+  { id: 'bujia', n: es ? 'Bujía' : 'Bugia',
+    v: es ? 'Punta negra de hollín: la moto arranca peor y gasta más.' : 'Punta negra de sutge: la moto arrenca pitjor i gasta més.',
+    w: es ? 'Electrodo limpio y chispa franca.' : 'Elèctrode net i espurna neta.' },
+  { id: 'correa', n: es ? 'Correa' : 'Corretja',
+    v: es ? 'Grietas y dientes que faltan. Si se parte, el scooter acelera y no avanza.' : "Esquerdes i dents que falten. Si es trenca, l'escúter accelera i no avança.",
+    w: es ? 'Todos los dientes, enteros.' : 'Totes les dents, senceres.' },
+];
+---
+<section class="campo campo--grafito parejas" id="piezas" aria-labelledby="parejas-t">
+  <div class="marco parejas__fila">
+    <div class="par" data-par style="--p: 50">
+      {pares.map((q) => (
+        <div class="par__foto" data-de={q.id}>
+          <Img n={`${q.id}-vieja`} anchos={[760, 1300]} sizes="(min-width: 60rem) 46vw, 92vw" alt={`${q.n}, ${T.vieja.toLowerCase()}. ${q.v}`} />
+          <div class="par__nueva"><Img n={`${q.id}-nueva`} anchos={[760, 1300]} sizes="(min-width: 60rem) 46vw, 92vw" alt={`${q.n}, ${T.nueva.toLowerCase()}. ${q.w}`} /></div>
+        </div>
+      ))}
+      <span class="par__rot" aria-hidden="true">{T.vieja}</span>
+      <span class="par__rot par__rot--n" aria-hidden="true">{T.nueva}</span>
+      <input type="range" min="0" max="100" step="1" value="50" aria-label={T.compara} />
+      <i class="par__linea" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></i>
+    </div>
+    <div class="parejas__txt">
+      <h2 class="titulo" id="parejas-t">{T.h}</h2>
+      <p class="entradilla">{T.p}</p>
+      <fieldset class="parejas__elige">
+        <legend class="oculto">{T.elige}</legend>
+        {pares.map((q, i) => <label><input type="radio" name="pareja" value={q.id} checked={i === 0} /><span>{q.n}</span></label>)}
+      </fieldset>
+      {pares.map((q) => (
+        <dl class="parejas__dato" data-de={q.id}>
+          <div><dt>{T.vieja}</dt><dd>{q.v}</dd></div>
+          <div><dt>{T.nueva}</dt><dd>{q.w}</dd></div>
+        </dl>
+      ))}
+      <figure class="parejas__cita">
+        <blockquote lang="es">«Excelente servicio, te asesoran, te muestran los repuestos nuevos y los viejos.»</blockquote>
+        <figcaption><a href={negocio.googleMapsUrl} rel="noopener">{T.op}</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+<script>
+  const par = document.querySelector<HTMLElement>('[data-par]');
+  if (par) {
+    const barra = par.querySelector<HTMLInputElement>('input')!;
+    let tocado = false;
+    const pon = (v: number) => { const p = Math.max(0, Math.min(100, v)); par.style.setProperty('--p', p.toFixed(2)); barra.value = String(Math.round(p)); };
+    const desde = (e: PointerEvent) => { const r = par.getBoundingClientRect(); pon(((e.clientX - r.left) / r.width) * 100); };
+    barra.addEventListener('input', () => { tocado = true; pon(+barra.value); });
+    par.addEventListener('pointerdown', (e) => { if (e.button) return; tocado = true; par.setPointerCapture(e.pointerId); desde(e); });
+    par.addEventListener('pointermove', (e) => { if (par.hasPointerCapture(e.pointerId)) desde(e); });
+    // La primera vez que se ve, la línea se mueve sola una vez para enseñar el gesto.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pon(88);
+      new IntersectionObserver((es, ob) => {
+        if (!es[0].isIntersecting) return;
+        ob.disconnect();
+        const t0 = performance.now();
+        const paso = (t: number) => {
+          if (tocado) return;
+          const k = Math.min(1, (t - t0) / 1500), s = 1 - (1 - k) ** 3;
+          pon(88 - 42 * s);
+          if (k < 1) requestAnimationFrame(paso);
+        };
+        requestAnimationFrame(paso);
+      }, { threshold: 0.55 }).observe(par);
+    }
+  }
+</script>
+
+<style>
+  .parejas { padding-block: var(--space-9); }
+  .parejas__fila { display: grid; gap: var(--space-6) var(--calle); align-items: center; }
+  .par { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--acero); color: var(--tinta); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .par__foto { position: absolute; inset: 0; }
+  .par__foto :global(picture), .par__foto :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .par__nueva { position: absolute; inset: 0; clip-path: inset(0 0 0 calc(var(--p) * 1%)); }
+  .par__rot { position: absolute; left: var(--space-4); bottom: var(--space-4); padding: var(--space-1) var(--space-3); background: var(--papel); color: var(--tinta); font-weight: 600; opacity: clamp(0, (var(--p) - 14) / 8, 1); }
+  .par__rot--n { left: auto; right: var(--space-4); opacity: clamp(0, (86 - var(--p)) / 8, 1); }
+  .par input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  .par:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 3px; }
+  .par__linea { position: absolute; inset-block: 0; left: calc(var(--p) * 1%); width: 4px; margin-left: -2px; background: var(--papel); pointer-events: none; }
+  .par__linea svg { position: absolute; top: 50%; left: 50%; width: 3.25rem; max-width: none; height: 3.25rem; padding: var(--space-3); transform: translate(-50%, -50%); background: var(--papel); color: var(--tinta); }
+  .parejas__txt { display: grid; gap: var(--space-5); min-width: 0; }
+  .parejas__elige { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-bottom: var(--trazo) solid var(--linea); }
+  .parejas__elige label { cursor: pointer; }
+  .parejas__elige input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .parejas__elige span { display: grid; place-items: center; min-height: 3rem; padding-inline: var(--space-1); font-weight: 600; margin-bottom: calc(-1 * var(--trazo)); border-bottom: 4px solid transparent; }
+  .parejas__elige input:checked + span { border-color: var(--amarillo); color: var(--amarillo); }
+  .parejas__elige input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .parejas__dato { display: grid; gap: var(--space-3); min-height: 7.5rem; align-content: start; }
+  .parejas__dato > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .parejas__dato dt { font-weight: 600; }
+  .parejas__dato dd { max-width: 44ch; }
+  .parejas:has([value='pastillas']:checked) [data-de]:not([data-de='pastillas']),
+  .parejas:has([value='neumatico']:checked) [data-de]:not([data-de='neumatico']),
+  .parejas:has([value='bujia']:checked) [data-de]:not([data-de='bujia']),
+  .parejas:has([value='correa']:checked) [data-de]:not([data-de='correa']) { display: none; }
+  .parejas__cita { padding-top: var(--space-4); border-top: var(--trazo) solid var(--linea); }
+  blockquote { font-size: var(--t-l); line-height: 1.4; max-width: 34ch; }
+  figcaption { margin-top: var(--space-1); font-size: var(--t-s); color: var(--suave); }
+  figcaption a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  @media (min-width: 60rem) {
+    .parejas__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .parejas__elige { justify-content: start; column-gap: var(--space-5); }
+  }
+</style>

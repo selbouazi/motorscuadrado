@@ -1,0 +1,73 @@
+---
+// Rectángulo de 33×32 dividido en nueve cuadrados distintos, sin huecos (Moroń, 1925). Cada uno, un trabajo del taller.
+import Img from './Img.astro';
+import { routes, type Lang } from '../lib/i18n';
+import { negocio } from '../lib/negocio';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es', taller = routes.taller[lang], venta = routes.venta[lang];
+const lista = new Intl.ListFormat(lang).format(negocio.marcas);
+const T = es
+  ? { h: 'Del pinchazo a la moto nueva', p: `En la placa de la entrada están ${lista}. ¿La tuya es otra? Llama y te decimos si la tocamos.` }
+  : { h: 'De la punxada a la moto nova', p: `A la placa de l'entrada hi ha ${lista}. La teva és una altra? Truca i et diem si la toquem.` };
+const teselas = [
+  { n: 'neumaticos', a: [760, 1480], c: [0, 0, 18], f: 'rojo', href: `${taller}#neumaticos`, t: es ? ['Neumáticos', 'Pinchazos, cambio y equilibrado'] : ['Pneumàtics', 'Punxades, canvi i equilibratge'] },
+  { n: 'kymco', a: [760, 1240], c: [18, 0, 15], f: 'acero', href: venta, t: es ? ['Motos KYMCO', `De 50 a 575 cc. ${negocio.servicioOficial}`] : ['Motos KYMCO', `De 50 a 575 cc. ${negocio.servicioOficial}`] },
+  { n: 'frenos', a: [420, 760, 1160], c: [0, 18, 14], f: 'grafito', href: `${taller}#frenos`, t: es ? ['Frenos', 'Pastillas, discos y líquido'] : ['Frens', 'Pastilles, discos i líquid'] },
+  { n: 'variador', a: [420, 640, 840], c: [14, 22, 10], f: 'amarillo', href: `${taller}#variador`, t: es ? ['Variador y correa', 'Para que el scooter vuelva a tirar'] : ['Variador i corretja', "Perquè l'escúter torni a tirar"] },
+  { n: 'revision', a: [420, 560, 680], c: [25, 15, 8], f: 'amarillo', href: `${taller}#revision`, t: es ? ['Revisión', 'Aceite, filtros y niveles'] : ['Revisió', 'Oli, filtres i nivells'] },
+  { n: 'cascos', a: [420, 560, 760], c: [24, 23, 9], f: 'rojo', href: `${venta}#equipamiento`, t: es ? ['Cascos y ropa', 'Para probarte en la tienda'] : ['Cascos i roba', 'Per emprovar-te a la botiga'] },
+  { n: 'luces', a: [380, 600], c: [18, 15, 7], f: 'grafito', href: `${taller}#luces`, t: es ? ['Luces', 'Faros y fusibles'] : ['Llums', 'Fars i fusibles'] },
+  { n: 'cadena', a: [340], c: [14, 18, 4], f: 'acero', href: `${taller}#transmision`, t: [es ? 'Cadena' : 'Cadena'] },
+  { n: 'tuerca', a: [110], c: [24, 22, 1], f: 'grafito' },
+] as const;
+const area = ([x, y, s]: readonly number[]) => `grid-area:${y + 1}/${x + 1}/span ${s}/span ${s}`;
+---
+<section class="campo mosaico" aria-labelledby="mosaico-t">
+  <div class="marco">
+    <div class="mosaico__cab">
+      <h2 class="titulo" id="mosaico-t">{T.h}</h2>
+      <p class="entradilla">{T.p}</p>
+    </div>
+    <div class="mosaico__plano">
+      {teselas.map((q) => 'href' in q
+        ? <a href={q.href} class:list={['tesela', `tesela--${q.n}`, `campo--${q.f}`]} style={area(q.c)}>
+            <Img n={q.n} anchos={[...q.a]} sizes={`(min-width: 45rem) ${Math.round((q.c[2] / 33) * 94)}vw, ${q.n === 'neumaticos' || q.n === 'kymco' ? 92 : 46}vw`} />
+            <span class="tesela__txt"><strong>{q.t[0]}</strong>{q.t[1] && <span>{q.t[1]}</span>}</span>
+          </a>
+        : <span class="tesela tesela--tuerca" style={area(q.c)} aria-hidden="true"><Img n={q.n} anchos={[...q.a]} sizes="3vw" /></span>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .mosaico { padding-block: var(--space-9) var(--space-10); }
+  .mosaico__cab { display: grid; gap: var(--space-4) var(--calle); align-items: end; margin-bottom: var(--space-7); }
+  .mosaico__plano { --junta: clamp(2px, 0.32vw, 5px); display: grid; margin: calc(-1 * var(--junta)); }
+  .tesela { position: relative; display: block; margin: var(--junta); aspect-ratio: 1; min-width: 0; overflow: hidden; container-type: inline-size; background: var(--fondo); color: var(--texto); text-decoration: none; }
+  .tesela :global(picture), .tesela :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tesela__txt { position: absolute; inset: 0 0 auto; display: grid; gap: var(--space-1); padding: clamp(0.75rem, 5cqi, 2rem); line-height: 1.3; }
+  .tesela strong { font: 850 clamp(1.125rem, 8.6cqi, 3.25rem) / 1 var(--f-rotulo); font-stretch: 78%; text-wrap: balance; }
+  .tesela__txt > span { font-size: clamp(0.875rem, 3.4cqi, 1.1875rem); max-width: 24ch; }
+  .tesela--kymco .tesela__txt { max-width: 52%; }
+  :is(.tesela--neumaticos, .tesela--frenos) .tesela__txt > span { max-width: 19ch; }
+  .tesela::after { content: ''; position: absolute; inset: clamp(0.25rem, 1.6cqi, 0.625rem); border: 3px solid var(--texto); opacity: 0; pointer-events: none; transition: opacity 0.18s; }
+  .tesela:focus-visible { outline-offset: -8px; }
+  @media (hover: hover) { a.tesela:hover::after { opacity: 1; } }
+  @media (max-width: 44.99rem) {
+    .mosaico__plano { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tesela { grid-area: auto !important; }
+    .tesela--neumaticos, .tesela--kymco { grid-column: span 2 !important; }
+    .tesela--neumaticos { order: 1; } .tesela--frenos { order: 2; } .tesela--variador { order: 3; } .tesela--kymco { order: 4; } .tesela--revision { order: 5; } .tesela--cascos { order: 6; } .tesela--luces { order: 7; } .tesela--cadena { order: 8; }
+    .tesela--tuerca { display: none; }
+    .tesela strong { font-size: clamp(1.125rem, 11cqi, 2.375rem); }
+    .tesela:not(.tesela--neumaticos, .tesela--kymco) .tesela__txt > span { display: none; }
+    .tesela--variador :global(img) { top: 13%; }
+  }
+  @media (min-width: 45rem) {
+    .mosaico__plano { grid-template: repeat(32, minmax(0, 1fr)) / repeat(33, minmax(0, 1fr)); aspect-ratio: 33 / 32; }
+    .tesela { aspect-ratio: auto; }
+  }
+  @media (min-width: 45rem) and (max-width: 79.99rem) { .tesela:not(.tesela--neumaticos, .tesela--kymco, .tesela--frenos) .tesela__txt > span { display: none; } }
+  @media (min-width: 60rem) { .mosaico__cab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+</style>

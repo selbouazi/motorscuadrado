@@ -1,97 +1,131 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Acciones from '../Acciones.astro';
+import Bloque from '../Bloque.astro';
 import Icon from '../Icon.astro';
-import { type Lang } from '../../lib/i18n';
-import { negocio } from '../../lib/negocio';
+import Img from '../Img.astro';
+import Kymco from '../Kymco.astro';
+import Ocasion from '../Ocasion.astro';
+import datosGama from '../../data/kymco.json';
+import { routes, ui, type Lang } from '../../lib/i18n';
+import { telHref, telUnido, texto } from '../../lib/negocio';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const es = lang === 'es';
-const marcas = negocio.marcas;
-const oficial = negocio.concesionarioOficialKymco;
-const C = es
+const es = lang === 'es', t = ui[lang];
+const gama = datosGama.modelos.filter((m) => !m.oculto);
+const num = (n: number, d = 1) => n.toLocaleString(es ? 'es-ES' : 'ca-ES', { maximumFractionDigits: d });
+const T = es
   ? {
-      title: 'Venta de scooters y motos KYMCO en Cunit | Motos Cuadrado',
-      description: `Venta de scooters, motos y vehículos sin carnet en Cunit. ${marcas.join(', ')}. Te asesoramos según tu carnet (AM, A1, A2 o B). Llama al ${negocio.telefono}.`,
-      h1: 'Venta de scooters y motos en Cunit',
-      intro: oficial
-        ? 'Concesionario oficial KYMCO en Cunit. Ven a ver los modelos disponibles y te asesoramos según tu carnet y el uso que le vas a dar.'
-        : 'Ven a ver los modelos disponibles y te asesoramos según tu carnet y el uso que le vas a dar.',
-      marcasT: 'Marcas',
-      gamas: [
-        ['Scooters', 'De 50 cc a 125 cc y más cilindrada, para moverte por Cunit, Calafell o ir a trabajar a diario.'],
-        ['Motos', 'Motos para carnet A1, A2 o A. Consúltanos modelos y disponibilidad.'],
-        ['Vehículos sin carnet', 'Opciones para jóvenes y para quien no tiene carnet de moto. Te contamos qué puedes conducir.'],
-        ['Equipamiento', 'Cascos, guantes y chaquetas. Te ayudamos a elegir talla y modelo.'],
-      ],
-      stock: 'Las unidades disponibles cambian a menudo: llámanos o escríbenos para saber qué tenemos ahora y las opciones de pago.',
-      carnetT: '¿Qué puedo conducir con mi carnet?',
-      carnet: [
-        ['AM (desde 15 años)', 'Ciclomotores de hasta 50 cc y 45 km/h, y cuadriciclos ligeros.'],
-        ['A1 (desde 16 años)', 'Motos de hasta 125 cc y 11 kW.'],
-        ['A2 (desde 18 años)', 'Motos de hasta 35 kW.'],
-        ['B con más de 3 años', 'En España, scooters y motos de hasta 125 cc y 11 kW, solo en territorio nacional.'],
-      ],
-      carnetNota: 'Información orientativa. Consulta la normativa vigente de la DGT.',
+      title: 'Motos KYMCO en Cunit: scooters de 50 a 575 cc | Motos Cuadrado',
+      desc: 'Scooters KYMCO en Cunit, de 50 a 575 cc: qué modelo puedes llevar con tu carné, potencia, peso y altura del asiento. Cascos y chaquetas para probarte en la tienda.',
+      h1: ['Motos', 'KYMCO', 'en Cunit'],
+      ver: 'Ver la gama',
+      tabla: 'Toda la gama, dato a dato', cols: ['Modelo', 'Cilindrada', 'Potencia', 'Peso', 'Asiento', 'Carné'], fuente: 'Con el carné B hacen falta más de tres años de antigüedad y solo vale en España. Datos de kymco.es, diciembre de 2026.',
+      gar: 'Tres años de garantía oficial y dos más si quieres',
+      gen: 'El mantenimiento, en un pack desde el primer día', precios: 'Condiciones y precio de kymco.es, diciembre de 2026.',
+      casA: 'Estantería roja con ocho cascos integrales de colores', casB: 'Preguntar por tallas',
+      carnes: { am: 'AM', a1: 'A1', a2: 'A2', a: 'A', b: 'B', b21: 'B, desde 21 años', hom: 'Según homologación' } as Record<string, string>,
     }
   : {
-      title: "Venda d'scooters i motos KYMCO a Cunit | Motos Cuadrado",
-      description: `Venda d'scooters, motos i vehicles sense carnet a Cunit. ${marcas.join(', ')}. T'assessorem segons el teu carnet (AM, A1, A2 o B). Truca al ${negocio.telefono}.`,
-      h1: "Venda d'scooters i motos a Cunit",
-      intro: oficial
-        ? "Concessionari oficial KYMCO a Cunit. Vine a veure els models disponibles i t'assessorem segons el teu carnet i l'ús que li donaràs."
-        : "Vine a veure els models disponibles i t'assessorem segons el teu carnet i l'ús que li donaràs.",
-      marcasT: 'Marques',
-      gamas: [
-        ['Scooters', 'De 50 cc a 125 cc i més cilindrada, per moure’t per Cunit, Calafell o anar a treballar cada dia.'],
-        ['Motos', 'Motos per a carnet A1, A2 o A. Consulta’ns models i disponibilitat.'],
-        ['Vehicles sense carnet', 'Opcions per a joves i per a qui no té carnet de moto. T’expliquem què pots conduir.'],
-        ['Equipament', 'Cascos, guants i jaquetes. T’ajudem a triar talla i model.'],
-      ],
-      stock: "Les unitats disponibles canvien sovint: truca'ns o escriu-nos per saber què tenim ara i les opcions de pagament.",
-      carnetT: 'Què puc conduir amb el meu carnet?',
-      carnet: [
-        ['AM (des de 15 anys)', 'Ciclomotors de fins a 50 cc i 45 km/h, i quadricicles lleugers.'],
-        ['A1 (des de 16 anys)', 'Motos de fins a 125 cc i 11 kW.'],
-        ['A2 (des de 18 anys)', 'Motos de fins a 35 kW.'],
-        ['B amb més de 3 anys', 'A Espanya, scooters i motos de fins a 125 cc i 11 kW, només en territori nacional.'],
-      ],
-      carnetNota: 'Informació orientativa. Consulta la normativa vigent de la DGT.',
+      title: 'Motos KYMCO a Cunit: escúters de 50 a 575 cc | Motos Cuadrado',
+      desc: "Escúters KYMCO a Cunit, de 50 a 575 cc: quin model pots portar amb el teu carnet, potència, pes i alçada del seient. Cascos i jaquetes per emprovar-te a la botiga.",
+      h1: ['Motos', 'KYMCO', 'a Cunit'],
+      ver: 'Veure la gamma',
+      tabla: 'Tota la gamma, dada a dada', cols: ['Model', 'Cilindrada', 'Potència', 'Pes', 'Seient', 'Carnet'], fuente: "Amb el carnet B calen més de tres anys d'antiguitat i només val a Espanya. Dades de kymco.es, desembre de 2026.",
+      gar: 'Tres anys de garantia oficial i dos més si vols',
+      gen: 'El manteniment, en un pack des del primer dia', precios: 'Condicions i preu de kymco.es, desembre de 2026.',
+      casA: 'Prestatgeria vermella amb vuit cascos integrals de colors', casB: 'Preguntar per talles',
+      carnes: { am: 'AM', a1: 'A1', a2: 'A2', a: 'A', b: 'B', b21: 'B, des de 21 anys', hom: 'Segons homologació' } as Record<string, string>,
     };
+const carnes = (c: string[]) => {
+  if (c.includes('hom')) return T.carnes.hom;
+  const min = ['am', 'a1', 'a2', 'a'].find((x) => c.includes(x))!, b = c.includes('b') ? T.carnes.b : c.includes('b21') ? T.carnes.b21 : '';
+  return [T.carnes[min], b].filter(Boolean).join(es ? ' o ' : ' o ');
+};
 ---
-<Layout lang={lang} page="venta" title={C.title} description={C.description}>
-  <section class="bg-tinta text-white">
-    <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-      <h1 class="text-3xl font-extrabold md:text-4xl">{C.h1}</h1>
-      <p class="mt-3 max-w-2xl text-lg text-slate-200">{C.intro}</p>
-      {marcas.length > 0 && (
-        <p class="mt-4"><span class="font-semibold">{C.marcasT}:</span> {marcas.map((m) => <span class="ml-2 inline-block rounded bg-acento px-2 py-0.5 font-bold text-tinta">{m}</span>)}</p>
-      )}
+<Layout {lang} page="venta" title={T.title} description={T.desc}>
+  <section class="portada campo campo--acero">
+    <div class="marco cuadros">
+      <div class="cuadro cuadro--letra">
+        <Bloque as="h1" lineas={T.h1} alto={0.72} hueco={0.045} />
+        <div class="interior__pie">
+          <p class="entradilla">{texto('ventaFrase', lang)}</p>
+          <div class="botones">
+            <a href={telHref} data-evento="llamada" class="boton"><Icon n="tel" />{t.llamarAl} {telUnido}</a>
+            <a href="#kymco" class="boton boton--hueco">{T.ver}</a>
+          </div>
+        </div>
+      </div>
+      <div class="cuadro"><Img n="p-motos" anchos={[760, 1320]} sizes="(min-width: 60rem) 46vw, 92vw" pronto alt={es ? 'Casco integral blanco y la llave de una moto nueva' : "Casc integral blanc i la clau d'una moto nova"} /></div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 py-10">
-    <ul class="grid gap-4 md:grid-cols-2">
-      {C.gamas.map(([titulo, texto], i) => (
-        <li class="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 class="flex items-center gap-2 text-xl font-bold"><Icon name={i === 3 ? 'helmet' : 'scooter'} class="h-6 w-6 text-acento-oscuro" />{titulo}</h2>
-          <p class="mt-2 text-slate-700">{texto}</p>
-        </li>
-      ))}
-    </ul>
-    <div class="mt-6 rounded-2xl bg-amber-100 p-6">
-      <p class="text-lg">{C.stock}</p>
-      <div class="mt-4"><Acciones lang={lang} claro /></div>
+  <Kymco {lang} />
+  <Ocasion {lang} />
+
+  <section class="campo campo--grafito tabla">
+    <div class="marco">
+      <h2 class="titulo" id="tabla-t">{T.tabla}</h2>
+      <div class="tabla__caja" tabindex="0" role="region" aria-labelledby="tabla-t">
+        <table>
+          <thead><tr>{T.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {gama.map((m) => (
+              <tr>
+                <th scope="row"><a href={m.url} rel="noopener">{m.nombre}</a></th>
+                <td>{num(m.cc)} cc</td><td>{num(m.cv)} CV</td><td>{num(m.kg)} kg</td><td>{num(m.asiento / 10)} cm</td><td>{carnes(m.carnes)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="tabla__nota">{T.fuente}</p>
     </div>
   </section>
 
-  <section id="carnet" class="mx-auto max-w-6xl scroll-mt-32 px-4">
-    <h2 class="text-2xl font-bold">{C.carnetT}</h2>
-    <dl class="mt-4 grid gap-3 md:grid-cols-2">
-      {C.carnet.map(([c, d]) => (
-        <div class="rounded-xl border border-slate-200 bg-white p-4"><dt class="font-bold">{c}</dt><dd class="mt-1 text-slate-700">{d}</dd></div>
-      ))}
-    </dl>
-    <p class="mt-3 text-sm text-slate-600">{C.carnetNota}</p>
+  <section class="campo campo--amarillo gar" aria-label="KYMCO Genius">
+    <div class="marco gar__fila">
+      <Bloque lineas={['3+2']} alto={0.5} class="gar__n" />
+      <div class="gar__txt">
+        <div><h2 class="titulo titulo--m">{T.gar}</h2><p>{texto('garantiaTexto', lang)}</p></div>
+        <div><h2 class="titulo titulo--m">{T.gen}</h2><p>{texto('packsTexto', lang)}</p></div>
+        <p class="gar__nota">{T.precios}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="campo equipa" id="equipamiento" aria-labelledby="equipa-t">
+    <div class="marco">
+      <Img n="estanteria" anchos={[1000, 1960]} sizes="(min-width: 95rem) 95rem, 96vw" prop={0.5005} alt={T.casA} />
+      <div class="equipa__txt">
+        <h2 class="titulo" id="equipa-t">{texto('cascoTitulo', lang)}</h2>
+        <div>
+          <p class="entradilla">{texto('cascoTexto', lang)}</p>
+          <div class="botones"><a href={`${routes.contacto[lang]}#cita`} class="boton">{T.casB}</a></div>
+        </div>
+      </div>
+    </div>
   </section>
 </Layout>
+
+<style>
+  .tabla { padding-block: var(--space-9); }
+  .tabla__caja { margin-top: var(--space-6); margin-right: calc(-1 * var(--margen)); overflow-x: auto; }
+  table { width: 100%; min-width: 43rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: var(--space-3) var(--space-4) var(--space-3) 0; border-bottom: 1px solid var(--linea); font-weight: 400; white-space: nowrap; }
+  thead th { border-bottom: var(--trazo) solid var(--papel); font-weight: 600; }
+  tbody th { font-weight: 600; }
+  tr > :first-child { position: sticky; left: 0; background: var(--fondo); }
+  tbody th a { display: inline-flex; align-items: center; min-height: 1.75rem; }
+  .tabla__nota { margin-top: var(--space-4); max-width: 62ch; font-size: var(--t-s); color: var(--suave); }
+  .gar { padding-block: var(--space-9); }
+  .gar__fila { display: grid; gap: var(--space-6) var(--calle); align-items: center; }
+  .gar__txt { display: grid; gap: var(--space-6); }
+  .gar__txt p { margin-top: var(--space-3); max-width: 52ch; }
+  .gar__nota { font-size: var(--t-s); }
+  .equipa { padding-block: var(--space-10); }
+  .equipa__txt { display: grid; gap: var(--space-5) var(--calle); margin-top: var(--space-6); align-items: start; }
+  .equipa__txt .botones { margin-top: var(--space-5); }
+  .equipa :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 0 0; }
+  @media (min-width: 45rem) { .tabla__caja { margin-right: 0; } .equipa :global(img) { aspect-ratio: auto; } }
+  @media (min-width: 60rem) { .gar__fila, .equipa__txt { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

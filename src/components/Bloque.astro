@@ -1,0 +1,7 @@
+---
+import { cuadra } from '../lib/cuadra';
+interface Props { lineas: string[]; alto?: number; hueco?: number; pesos?: number[]; as?: any; class?: string; id?: string; tabindex?: number }
+const { lineas, alto = 1, hueco = 0.035, pesos, as: Etiqueta = 'p', class: clase, ...resto } = Astro.props;
+const b = cuadra(lineas, alto, hueco, pesos);
+---
+<Etiqueta class:list={['bloque', clase]} style={`--h:${(b.hueco * 100).toFixed(3)}`} {...resto}>{b.lineas.map((l, i) => <Fragment><span style={`--t:${(l.tam * 100).toFixed(3)};--x:${(-l.ini).toFixed(4)};font-stretch:${l.wdth.toFixed(2)}%`}>{l.texto}</span>{i < b.lineas.length - 1 ? ' ' : ''}</Fragment>)}</Etiqueta>

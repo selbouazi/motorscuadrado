@@ -1,0 +1,18 @@
+{
+  "_ayuda": "Gama KYMCO según kymco.es (diciembre de 2026). 'precio' está vacío a propósito: ponlo como número, con el precio del taller. 'oculto' lo quita de la web. 'carnes': am, a1, a2, a, b (coche), b21 (coche y 21 años), hom (depende de la homologación).",
+  "consultado": "2026-12",
+  "modelos": [
+    {"id":"agility-city-50","nombre":"Agility City 50","cc":50,"cv":3.2,"kg":120,"asiento":815,"carnes":["am","a1","a2","a","b"],"url":"https://www.kymco.es/scooters/agility-city-50","precio":"","oculto":false},
+    {"id":"agility-nx-125","nombre":"Agility NX 125","cc":125,"cv":11,"kg":132,"asiento":813,"carnes":["a1","a2","a","b"],"url":"https://www.kymco.es/scooters/agility-nx-125","precio":"","oculto":false},
+    {"id":"people-s-125","nombre":"People S 125","cc":125,"cv":10.5,"kg":130,"asiento":800,"carnes":["a1","a2","a","b"],"url":"https://www.kymco.es/scooters/people-s-125","precio":"","oculto":false},
+    {"id":"sky-town-125","nombre":"Sky Town 125","cc":125,"cv":11,"kg":126,"asiento":770,"carnes":["a1","a2","a","b"],"url":"https://www.kymco.es/scooters/skytown-125-abs","precio":"","oculto":false},
+    {"id":"agility-s-125","nombre":"Agility S 125","cc":125,"cv":11,"kg":133,"asiento":800,"carnes":["a1","a2","a","b"],"url":"https://www.kymco.es/scooters/agility-s-125","precio":"","oculto":false},
+    {"id":"super-dink-gt-125","nombre":"Super Dink GT 125","cc":125,"cv":12.7,"kg":172,"asiento":838,"carnes":["a1","a2","a","b"],"url":"https://www.kymco.es/scooters/super-dink-gt-125","precio":"","oculto":false},
+    {"id":"dtx-125","nombre":"DTX 125","cc":125,"cv":12.87,"kg":179,"asiento":800,"carnes":["a1","a2","a","b"],"url":"https://www.kymco.es/scooters/dtx-125","precio":"","oculto":false},
+    {"id":"atv-mxu-300","nombre":"MXU 300","cc":271,"cv":21.86,"kg":220,"asiento":875,"carnes":["hom"],"tipo":"atv","url":"https://www.kymco.es/atv/mxu-300","precio":"","oculto":false},
+    {"id":"dtx-350","nombre":"DTX 350","cc":321,"cv":27.72,"kg":194,"asiento":800,"carnes":["a2","a"],"url":"https://www.kymco.es/scooters/dtx-350-euro5-plus","precio":"","oculto":false},
+    {"id":"super-dink-gt-350","nombre":"Super Dink GT 350","cc":321,"cv":28.16,"kg":185,"asiento":825,"carnes":["a2","a"],"url":"https://www.kymco.es/scooters/super-dink-gt-350","precio":"","oculto":false},
+    {"id":"xciting-vs-400","nombre":"Xciting VS 400","cc":400,"cv":33.32,"kg":213,"asiento":805,"carnes":["a2","a"],"url":"https://www.kymco.es/scooters/xciting-vs-400-euro5-plus","precio":"","oculto":false},
+    {"id":"cv3","nombre":"CV3","cc":575,"cv":51.1,"kg":287,"asiento":780,"carnes":["a","b21"],"tipo":"tres-ruedas","url":"https://www.kymco.es/scooters/cv3","precio":"","oculto":false}
+  ]
+}

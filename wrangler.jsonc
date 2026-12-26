@@ -1,0 +1,17 @@
+{
+  // Cómo publica Cloudflare la web: `npm run build` la monta en dist/ y `npx wrangler deploy` la sube.
+  // El servidor (worker/index.js) solo se ejecuta en /api/*. Pasos: studio/LEEME.md
+  "name": "motos-cuadrado",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-12-17",
+  "send_metrics": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Freno a los que prueban códigos o mandan citas en serie: 8 por minuto y dirección.
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "4388", "simple": { "limit": 8, "period": 60 } }]
+}

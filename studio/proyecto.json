@@ -1,0 +1,7 @@
+{
+  "_ayuda": "Proyecto de Sanity del panel. El projectId sale al crear el proyecto (LEEME.md) y no es secreto. Mientras esté vacío, la web usa los datos de src/data/. webUrl: dirección de la web, para los enlaces que se mandan al cliente.",
+  "projectId": "yeh4611n",
+  "dataset": "production",
+  "studioHost": "motos-cuadrado",
+  "webUrl": ""
+}

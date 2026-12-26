@@ -1,0 +1,575 @@
+[
+  {
+    "id": "neumaticos",
+    "piezas": [
+      "rueda"
+    ],
+    "nombre": {
+      "es": "Neumáticos",
+      "ca": "Pneumàtics"
+    },
+    "toca": {
+      "es": "La rueda",
+      "ca": "La roda"
+    },
+    "que": {
+      "es": "Arreglamos pinchazos, cambiamos neumáticos y equilibramos la rueda en la máquina.",
+      "ca": "Arreglem punxades, canviem pneumàtics i equilibrem la roda a la màquina."
+    },
+    "sintomas": {
+      "es": [
+        "He pinchado",
+        "Pierde aire",
+        "El dibujo está gastado",
+        "Vibra a cierta velocidad"
+      ],
+      "ca": [
+        "He punxat",
+        "Perd aire",
+        "El dibuix està gastat",
+        "Vibra a certa velocitat"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "suspension",
+    "piezas": [
+      "amortiguador"
+    ],
+    "nombre": {
+      "es": "Suspensión",
+      "ca": "Suspensió"
+    },
+    "toca": {
+      "es": "El amortiguador",
+      "ca": "L'amortidor"
+    },
+    "que": {
+      "es": "Amortiguadores, horquilla y retenes.",
+      "ca": "Amortidors, forquilla i retens."
+    },
+    "sintomas": {
+      "es": [
+        "Rebota en los baches",
+        "Pierde aceite",
+        "Se hunde con dos personas",
+        "Va dura"
+      ],
+      "ca": [
+        "Rebota als sots",
+        "Perd oli",
+        "S'enfonsa amb dues persones",
+        "Va dura"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "equipamiento",
+    "piezas": [
+      "casco"
+    ],
+    "tipo": "busca",
+    "nombre": {
+      "es": "Cascos y ropa",
+      "ca": "Cascos i roba"
+    },
+    "toca": {
+      "es": "El casco",
+      "ca": "El casc"
+    },
+    "que": {
+      "es": "Cascos y chaquetas para probarte en la tienda.",
+      "ca": "Cascos i jaquetes per emprovar-te a la botiga."
+    },
+    "sintomas": {
+      "es": [
+        "Busco casco",
+        "Busco chaqueta",
+        "No sé mi talla",
+        "Es para regalar"
+      ],
+      "ca": [
+        "Busco casc",
+        "Busco jaqueta",
+        "No sé la meva talla",
+        "És per regalar"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "nose",
+    "piezas": [
+      "fijas"
+    ],
+    "nombre": {
+      "es": "No sé qué le pasa",
+      "ca": "No sé què li passa"
+    },
+    "rotulo": {
+      "es": [
+        "No sé qué",
+        "le pasa"
+      ],
+      "ca": [
+        "No sé què",
+        "li passa"
+      ]
+    },
+    "toca": {
+      "es": "Las llaves fijas",
+      "ca": "Les claus fixes"
+    },
+    "que": {
+      "es": "Para eso estamos. Tráela y la miramos contigo delante.",
+      "ca": "Per això hi som. Porta-la i la mirem amb tu davant."
+    },
+    "sintomas": {
+      "es": [
+        "Hace un ruido",
+        "Se ha encendido un testigo",
+        "Va rara",
+        "Que la miréis entera"
+      ],
+      "ca": [
+        "Fa un soroll",
+        "S'ha encès un testimoni",
+        "Va estranya",
+        "Que la mireu sencera"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "revision",
+    "piezas": [
+      "aceite",
+      "filtro"
+    ],
+    "nombre": {
+      "es": "Revisión",
+      "ca": "Revisió"
+    },
+    "toca": {
+      "es": "El aceite y el filtro",
+      "ca": "L'oli i el filtre"
+    },
+    "que": {
+      "es": "Aceite, filtros, niveles y lo que toque por kilómetros.",
+      "ca": "Oli, filtres, nivells i el que toqui per quilòmetres."
+    },
+    "sintomas": {
+      "es": [
+        "Toca cambio de aceite",
+        "Toca por kilómetros",
+        "Voy a salir de viaje",
+        "La he comprado usada"
+      ],
+      "ca": [
+        "Toca canvi d'oli",
+        "Toca per quilòmetres",
+        "Surto de viatge",
+        "L'he comprada usada"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "frenos",
+    "piezas": [
+      "disco",
+      "pastillas",
+      "pinza",
+      "maneta"
+    ],
+    "nombre": {
+      "es": "Frenos",
+      "ca": "Frens"
+    },
+    "toca": {
+      "es": "El disco, las pastillas, la pinza y la maneta",
+      "ca": "El disc, les pastilles, la pinça i la maneta"
+    },
+    "que": {
+      "es": "Pastillas, discos, líquido y ajuste de la maneta.",
+      "ca": "Pastilles, discos, líquid i ajust de la maneta."
+    },
+    "sintomas": {
+      "es": [
+        "Chirrían al frenar",
+        "La maneta se hunde",
+        "Frena menos que antes",
+        "Vibra al frenar"
+      ],
+      "ca": [
+        "Grinyolen en frenar",
+        "La maneta s'enfonsa",
+        "Frena menys que abans",
+        "Vibra en frenar"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "encendido",
+    "piezas": [
+      "bujia"
+    ],
+    "nombre": {
+      "es": "Encendido",
+      "ca": "Encesa"
+    },
+    "toca": {
+      "es": "La bujía",
+      "ca": "La bugia"
+    },
+    "que": {
+      "es": "Bujía, bobina y puesta a punto.",
+      "ca": "Bugia, bobina i posada a punt."
+    },
+    "sintomas": {
+      "es": [
+        "Falla al acelerar",
+        "Se cala",
+        "Gasta más de lo normal",
+        "Le cuesta en frío"
+      ],
+      "ca": [
+        "Falla en accelerar",
+        "Es cala",
+        "Gasta més del normal",
+        "Li costa en fred"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "bateria",
+    "piezas": [
+      "bateria"
+    ],
+    "nombre": {
+      "es": "Batería",
+      "ca": "Bateria"
+    },
+    "toca": {
+      "es": "La batería",
+      "ca": "La bateria"
+    },
+    "que": {
+      "es": "Comprobamos la batería y la carga, y la cambiamos si hace falta.",
+      "ca": "Comprovem la bateria i la càrrega, i la canviem si cal."
+    },
+    "sintomas": {
+      "es": [
+        "No arranca",
+        "Arranca al segundo intento",
+        "Lleva meses parada",
+        "Se descarga sola"
+      ],
+      "ca": [
+        "No arrenca",
+        "Arrenca al segon intent",
+        "Fa mesos que està parada",
+        "Es descarrega sola"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "moto",
+    "piezas": [
+      "llave"
+    ],
+    "tipo": "busca",
+    "nombre": {
+      "es": "Comprar moto",
+      "ca": "Comprar moto"
+    },
+    "toca": {
+      "es": "La llave",
+      "ca": "La clau"
+    },
+    "que": {
+      "es": "KYMCO de 50 a 575 cc. Te ayudamos a elegir según tu carné.",
+      "ca": "KYMCO de 50 a 575 cc. T'ajudem a triar segons el teu carnet."
+    },
+    "sintomas": {
+      "es": [
+        "Una 125 con el carné B",
+        "Una de 50",
+        "Más de 125",
+        "No lo tengo claro"
+      ],
+      "ca": [
+        "Una 125 amb el carnet B",
+        "Una de 50",
+        "Més de 125",
+        "No ho tinc clar"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "variador",
+    "piezas": [
+      "variador",
+      "rodillos",
+      "correa"
+    ],
+    "nombre": {
+      "es": "Variador y correa",
+      "ca": "Variador i corretja"
+    },
+    "rotulo": {
+      "es": [
+        "Variador",
+        "y correa"
+      ],
+      "ca": [
+        "Variador",
+        "i corretja"
+      ]
+    },
+    "toca": {
+      "es": "El variador, los rodillos y la correa",
+      "ca": "El variador, els corrons i la corretja"
+    },
+    "que": {
+      "es": "La transmisión del scooter: correa, rodillos y embrague.",
+      "ca": "La transmissió de l'escúter: corretja, corrons i embragatge."
+    },
+    "sintomas": {
+      "es": [
+        "Acelera pero no corre",
+        "Da tirones al salir",
+        "Hace ruido al acelerar",
+        "Toca cambiar la correa"
+      ],
+      "ca": [
+        "Accelera però no corre",
+        "Fa estrebades en sortir",
+        "Fa soroll en accelerar",
+        "Toca canviar la corretja"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "transmision",
+    "piezas": [
+      "corona",
+      "cadena",
+      "pinon"
+    ],
+    "nombre": {
+      "es": "Cadena y corona",
+      "ca": "Cadena i corona"
+    },
+    "rotulo": {
+      "es": [
+        "Cadena",
+        "y corona"
+      ],
+      "ca": [
+        "Cadena",
+        "i corona"
+      ]
+    },
+    "toca": {
+      "es": "La cadena, la corona y el piñón",
+      "ca": "La cadena, la corona i el pinyó"
+    },
+    "que": {
+      "es": "Tensado, engrase y cambio del kit de arrastre.",
+      "ca": "Tensat, greixatge i canvi del kit d'arrossegament."
+    },
+    "sintomas": {
+      "es": [
+        "La cadena va floja",
+        "Hace ruido",
+        "Está oxidada",
+        "Toca cambiar el kit"
+      ],
+      "ca": [
+        "La cadena va fluixa",
+        "Fa soroll",
+        "Està rovellada",
+        "Toca canviar el kit"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "motor",
+    "piezas": [
+      "piston",
+      "rodamiento"
+    ],
+    "nombre": {
+      "es": "Motor",
+      "ca": "Motor"
+    },
+    "toca": {
+      "es": "El pistón y el rodamiento",
+      "ca": "El pistó i el rodament"
+    },
+    "que": {
+      "es": "Buscamos el ruido, la fuga o la pérdida de fuerza y te decimos qué es.",
+      "ca": "Busquem el soroll, la fuita o la pèrdua de força i et diem què és."
+    },
+    "sintomas": {
+      "es": [
+        "Hace un ruido raro",
+        "Echa humo",
+        "Pierde aceite",
+        "Ha perdido fuerza"
+      ],
+      "ca": [
+        "Fa un soroll estrany",
+        "Treu fum",
+        "Perd oli",
+        "Ha perdut força"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "golpe",
+    "piezas": [
+      "espejo"
+    ],
+    "nombre": {
+      "es": "Golpes",
+      "ca": "Cops"
+    },
+    "toca": {
+      "es": "El retrovisor",
+      "ca": "El retrovisor"
+    },
+    "que": {
+      "es": "Cambiamos lo que se ha roto y comprobamos que todo quede recto.",
+      "ca": "Canviem el que s'ha trencat i comprovem que tot quedi recte."
+    },
+    "sintomas": {
+      "es": [
+        "Se me ha caído",
+        "Hay una pieza rota",
+        "El manillar está torcido",
+        "Quiero un presupuesto"
+      ],
+      "ca": [
+        "M'ha caigut",
+        "Hi ha una peça trencada",
+        "El manillar està tort",
+        "Vull un pressupost"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  },
+  {
+    "id": "luces",
+    "piezas": [
+      "bombilla"
+    ],
+    "nombre": {
+      "es": "Luces",
+      "ca": "Llums"
+    },
+    "toca": {
+      "es": "La bombilla del faro",
+      "ca": "La bombeta del far"
+    },
+    "que": {
+      "es": "Faros, intermitentes, claxon y fusibles.",
+      "ca": "Fars, intermitents, clàxon i fusibles."
+    },
+    "sintomas": {
+      "es": [
+        "No va el faro",
+        "No van los intermitentes",
+        "No funciona el claxon",
+        "Se funden los fusibles"
+      ],
+      "ca": [
+        "No va el far",
+        "No van els intermitents",
+        "No funciona el clàxon",
+        "Es fonen els fusibles"
+      ]
+    },
+    "precioDesde": null,
+    "plazo": {
+      "es": "",
+      "ca": ""
+    },
+    "oculto": false
+  }
+]

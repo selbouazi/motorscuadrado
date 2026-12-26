@@ -1,0 +1,10 @@
+---
+interface Props { n: string; anchos: number[]; sizes: string; alt?: string; prop?: number; pronto?: boolean; class?: string }
+const { n, anchos, sizes, alt = '', prop = 1, pronto = false, class: clase } = Astro.props;
+const lista = (ext: string) => anchos.map((a) => `/img/escenas/${n}-${a}.${ext} ${a}w`).join(', ');
+const mayor = Math.max(...anchos);
+---
+<picture class={clase}>
+  <source type="image/avif" srcset={lista('avif')} sizes={sizes} />
+  <img src={`/img/escenas/${n}-${Math.min(...anchos)}.webp`} srcset={lista('webp')} {sizes} width={mayor} height={Math.round(mayor * prop)} {alt} loading={pronto ? 'eager' : 'lazy'} decoding="async" fetchpriority={pronto ? 'high' : undefined} />
+</picture>

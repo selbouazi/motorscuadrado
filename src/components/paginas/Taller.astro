@@ -1,67 +1,127 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Acciones from '../Acciones.astro';
-import FormularioCita from '../FormularioCita.astro';
+import Bloque from '../Bloque.astro';
+import Cita from '../Cita.astro';
 import Icon from '../Icon.astro';
-import { type Lang } from '../../lib/i18n';
-import { negocio } from '../../lib/negocio';
+import Img from '../Img.astro';
+import Itv from '../Itv.astro';
+import { ui, type Lang } from '../../lib/i18n';
+import { negocio, telHref, telUnido, texto } from '../../lib/negocio';
+import { visibles as servicios, euros } from '../../lib/servicios';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const es = lang === 'es';
-const C = es
+const es = lang === 'es', t = ui[lang];
+const T = es
   ? {
-      title: 'Taller de motos en Cunit: revisiones, neumáticos y frenos | Motos Cuadrado',
-      description: `Taller de motos y scooters en Cunit. Revisiones, cambio de neumáticos, frenos y diagnosis de averías. Pide cita online o llama al ${negocio.telefono}.`,
-      h1: 'Taller de motos y scooters en Cunit',
-      intro: 'Mantenemos y reparamos tu scooter, ciclomotor o moto. Pide cita con el formulario y te llamamos para confirmar; si es urgente, llámanos.',
-      servicios: [
-        ['Revisiones y mantenimiento', 'Cambio de aceite y filtros, bujías, correa de transmisión, revisión de niveles y puesta a punto según el plan del fabricante.'],
-        ['Neumáticos', 'Cambio y montaje de neumáticos, revisión de presión y desgaste, y cámaras.'],
-        ['Frenos', 'Pastillas, discos, zapatas y líquido de frenos. Revisamos todo el sistema para que frenes seguro.'],
-        ['Diagnosis de averías', 'Si la moto no arranca, hace un ruido raro o da un fallo, buscamos el origen y te explicamos la solución.'],
-      ],
-      pregunta: '¿Tienes una duda rápida?',
+      title: 'Taller de motos en Cunit: averías y mantenimiento | Motos Cuadrado',
+      desc: `Pinchazos, frenos, variador, cadena, batería, revisiones y averías de motor en Cunit. Marca lo que le notas a tu moto y pide cita, o llama al ${negocio.telefono}.`,
+      h1: ['Taller', 'de motos', 'en Cunit'],
+      h2: '¿Qué le notas?', p: 'Marca todo lo que reconozcas. Al final de la página te espera la hoja de taller con lo que hayas marcado.',
+      cita: 'Pide cita con la lista hecha', marcado: 'En tu hoja:', lleva: 'Pedir cita con esto',
     }
   : {
-      title: 'Taller de motos a Cunit: revisions, pneumàtics i frens | Motos Cuadrado',
-      description: `Taller de motos i scooters a Cunit. Revisions, canvi de pneumàtics, frens i diagnosi d'avaries. Demana cita en línia o truca al ${negocio.telefono}.`,
-      h1: 'Taller de motos i scooters a Cunit',
-      intro: "Mantenim i reparem el teu scooter, ciclomotor o moto. Demana cita amb el formulari i et trucarem per confirmar-la; si és urgent, truca'ns.",
-      servicios: [
-        ['Revisions i manteniment', "Canvi d'oli i filtres, bugies, corretja de transmissió, revisió de nivells i posada a punt segons el pla del fabricant."],
-        ['Pneumàtics', 'Canvi i muntatge de pneumàtics, revisió de pressió i desgast, i cambres.'],
-        ['Frens', 'Pastilles, discos, sabates i líquid de frens. Revisem tot el sistema perquè frenis segur.'],
-        ["Diagnosi d'avaries", "Si la moto no arrenca, fa un soroll estrany o dona un error, en busquem l'origen i t'expliquem la solució."],
-      ],
-      pregunta: 'Tens un dubte ràpid?',
+      title: 'Taller de motos a Cunit: avaries i manteniment | Motos Cuadrado',
+      desc: `Punxades, frens, variador, cadena, bateria, revisions i avaries de motor a Cunit. Marca què li notes a la teva moto i demana cita, o truca al ${negocio.telefono}.`,
+      h1: ['Taller', 'de motos', 'a Cunit'],
+      h2: 'Què li notes?', p: "Marca tot el que reconeguis. Al final de la pàgina t'espera el full de taller amb el que hagis marcat.",
+      cita: 'Demana cita amb la llista feta', marcado: 'Al teu full:', lleva: 'Demanar cita amb això',
     };
+const orden = ['neumaticos', 'frenos', 'revision', 'variador', 'bateria', 'transmision', 'encendido', 'motor', 'suspension', 'luces', 'golpe', 'nose'];
+const lista = orden.map((id) => servicios.find((s) => s.id === id)!).filter(Boolean);
+const nota = (s: (typeof lista)[number]) => [s.precioDesde != null && `${es ? 'Desde' : 'Des de'} ${euros(s.precioDesde, lang)}`, s.plazo[lang] || s.plazo.es].filter(Boolean);
+const hayPrecio = lista.some((s) => s.precioDesde != null);
 ---
-<Layout lang={lang} page="taller" title={C.title} description={C.description}>
-  <section class="bg-tinta text-white">
-    <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-      <h1 class="text-3xl font-extrabold md:text-4xl">{C.h1}</h1>
-      <p class="mt-3 max-w-2xl text-lg text-slate-200">{C.intro}</p>
-      <a href="#cita" class="btn-acento mt-6"><Icon name="calendar" />{es ? 'Pedir cita' : 'Demanar cita'}</a>
+<Layout {lang} page="taller" title={T.title} description={T.desc}>
+  <section class="portada campo campo--grafito">
+    <div class="marco cuadros">
+      <div class="cuadro cuadro--letra">
+        <Bloque as="h1" lineas={T.h1} alto={0.7} hueco={0.045} />
+        <div class="interior__pie">
+          <p class="entradilla">{texto('tallerFrase', lang)}</p>
+          <div class="botones">
+            <a href={telHref} data-evento="llamada" class="boton"><Icon n="tel" />{t.llamarAl} {telUnido}</a>
+            <a href="#averias" class="boton boton--hueco">{es ? 'Ver averías' : 'Veure avaries'}</a>
+          </div>
+        </div>
+      </div>
+      <div class="cuadro"><Img n="p-taller" anchos={[760, 1320]} sizes="(min-width: 60rem) 46vw, 92vw" pronto alt={es ? 'Disco de freno con su pinza y un juego de pastillas' : 'Disc de fre amb la seva pinça i un joc de pastilles'} /></div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 py-10">
-    <ul class="grid gap-4 md:grid-cols-2">
-      {C.servicios.map(([titulo, texto]) => (
-        <li class="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 class="flex items-center gap-2 text-xl font-bold"><Icon name="wrench" class="h-6 w-6 text-acento-oscuro" />{titulo}</h2>
-          <p class="mt-2 text-slate-700">{texto}</p>
-        </li>
-      ))}
-    </ul>
+  <section class="campo averias" id="averias" aria-labelledby="averias-t">
+    <div class="marco">
+      <div class="averias__cab">
+        <h2 class="titulo" id="averias-t">{T.h2}</h2>
+        <p class="entradilla">{T.p}</p>
+      </div>
+      <div class="averias__plano">
+        {lista.map((s) => (
+          <article class="ficha" id={s.id}>
+            <Img n={s.id === 'luces' ? 'luces' : `f-${s.id}`} anchos={s.id === 'luces' ? [380, 600] : [420, 720]} sizes="(min-width: 60rem) 23vw, (min-width: 40rem) 44vw, 38vw" alt={s.toca[lang]} />
+            <div class="ficha__txt">
+              <h3 class="titulo titulo--m">{s.nombre[lang]}</h3>
+              <p>{s.que[lang]}</p>
+              {nota(s).length > 0 && <p class="ficha__precio">{nota(s).map((x) => <strong>{x}</strong>)}</p>}
+            </div>
+            <fieldset>
+              <legend class="oculto">{s.nombre[lang]}</legend>
+              {s.sintomas[lang].map((x, k) => <label class="casilla"><input type="checkbox" data-marca={s.id} value={k} />{x}</label>)}
+            </fieldset>
+          </article>
+        ))}
+      </div>
+      {hayPrecio && <p class="averias__nota">{es ? 'Precios orientativos, con IVA. El definitivo te lo decimos al ver la moto, antes de tocarla.' : "Preus orientatius, amb IVA. El definitiu te'l diem en veure la moto, abans de tocar-la."}</p>}
+    </div>
+    <div class="lleva campo--amarillo" data-lleva hidden>
+      <div class="marco lleva__fila">
+        <p role="status"><strong>{T.marcado}</strong> <span data-lleva-txt></span></p>
+        <a href="#cita" class="boton">{T.lleva}</a>
+      </div>
+    </div>
   </section>
 
-  <div class="mx-auto max-w-4xl px-4">
-    <FormularioCita lang={lang} />
-  </div>
-
-  <section class="mx-auto max-w-4xl px-4 py-10">
-    <h2 class="text-xl font-bold">{C.pregunta}</h2>
-    <div class="mt-3"><Acciones lang={lang} claro /></div>
-  </section>
+  <Itv {lang} />
+  <Cita {lang} titulo={T.cita} />
 </Layout>
+<script>
+  import { lee, marca } from '../../scripts/hoja';
+  const cajas = [...document.querySelectorAll<HTMLInputElement>('.averias [data-marca]')];
+  const lleva = document.querySelector<HTMLElement>('[data-lleva]')!, txt = lleva.querySelector('[data-lleva-txt]')!;
+  const pinta = () => { const h = lee(); const n = Object.keys(h).map((id) => document.getElementById(id)?.querySelector('h3')?.textContent).filter(Boolean) as string[]; lleva.hidden = !n.length; txt.replaceChildren(...n.map((x) => Object.assign(document.createElement('b'), { textContent: x }))); cajas.forEach((c) => { c.checked = (h[c.dataset.marca!] ?? []).includes(+c.value); }); };
+  cajas.forEach((c) => c.addEventListener('change', () => marca(c.dataset.marca!, +c.value, c.checked)));
+  document.addEventListener('hoja', pinta);
+  addEventListener('pageshow', pinta);
+  pinta();
+</script>
+
+<style>
+  .averias > .marco { padding-block: var(--space-9) var(--space-10); }
+  .averias__cab { display: grid; gap: var(--space-4) var(--calle); align-items: end; margin-bottom: var(--space-7); }
+  .averias__plano { display: grid; gap: var(--space-7) var(--calle); }
+  .ficha { display: grid; grid-template: 'foto txt' auto 'casillas casillas' auto / minmax(0, 0.62fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; min-width: 0; scroll-margin-top: calc(var(--cab) + var(--space-5)); }
+  .ficha > :global(picture) { grid-area: foto; }
+  .ficha__txt { grid-area: txt; display: grid; gap: var(--space-2); min-width: 0; }
+  .ficha__txt > p { max-width: 42ch; color: var(--suave); }
+  .ficha__txt > .ficha__precio { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); color: var(--texto); }
+  .ficha__precio strong { padding: var(--space-1) var(--space-2); background: var(--amarillo); color: var(--grafito); font-size: var(--t-s); }
+  .averias__nota { margin-top: var(--space-6); max-width: 62ch; font-size: var(--t-s); color: var(--suave); }
+  .ficha > fieldset { grid-area: casillas; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); }
+  .ficha .casilla { min-height: 3.5rem; border-top: 1px solid var(--linea); font-size: var(--t-s); }
+  .lleva { display: none; }
+  @media (hover: hover) { .ficha .casilla:hover { background: var(--acero); } }
+  @media (min-width: 40rem) {
+    .ficha { grid-template: 'foto txt' auto 'foto casillas' 1fr / minmax(0, 0.9fr) minmax(0, 1fr); gap: var(--space-4) var(--space-5); }
+    .ficha > fieldset { grid-template-columns: minmax(0, 1fr); }
+    .ficha .casilla { min-height: 2.875rem; font-size: var(--t-m); }
+    .ficha .casilla:last-child { border-bottom: 1px solid var(--linea); }
+  }
+  @media (min-width: 60rem) {
+    .averias__cab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    .averias__plano { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
+    .lleva:not([hidden]) { display: block; position: sticky; z-index: 2; bottom: 0; background: var(--fondo); color: var(--texto); }
+    .lleva__fila { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding-block: var(--space-3); }
+    .lleva p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+    .lleva [data-lleva-txt] { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .lleva :global([data-lleva-txt] b) { padding: var(--space-1) var(--space-3); border: var(--trazo) solid var(--texto); font-weight: 600; }
+  }
+</style>

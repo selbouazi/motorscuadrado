@@ -1,7 +1,13 @@
-node_modules/
-dist/
-.astro/
-.env
-.env.*
-!.env.example
-.DS_Store
+node_modules
+dist
+.astro
+.env*
+blender/salida
+blender/__pycache__
+*.blend1
+.sanity
+.wrangler
+.dev.vars
+# Notas y material de quien hace la web: el repositorio es público
+/docs/
+/venta/

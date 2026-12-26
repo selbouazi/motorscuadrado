@@ -1,0 +1,124 @@
+---
+// Pedir cita. Destinos según lo que haya configurado: el panel del taller, Web3Forms, WhatsApp o (en la propuesta) solo la muestra del mensaje.
+import Icon from './Icon.astro';
+import Img from './Img.astro';
+import { routes, ui, type Lang } from '../lib/i18n';
+import { negocio, telHref, telUnido, horario, diasClave, texto } from '../lib/negocio';
+import { visibles as servicios, serviciosMin } from '../lib/servicios';
+interface Props { lang: Lang; titulo?: string }
+const { lang, titulo } = Astro.props;
+const es = lang === 'es', t = ui[lang];
+const clave = negocio.formulario.web3formsAccessKey, wa = negocio.whatsapp;
+const modo = negocio.citasEnPanel ? 'panel' : clave ? 'correo' : wa ? 'whatsapp' : 'muestra';
+const mimoto = (negocio.citasEnPanel || !negocio.publicado) && routes.miMoto[lang];
+const L = es
+  ? {
+      h: texto('citaTitulo', lang), p: texto('citaTexto', lang),
+      hoja: 'Hoja de taller', marcado: 'Lo que has marcado', quitar: 'Quitar', que: '¿Qué le pasa?', queEj: 'Por ejemplo: no arranca en frío', mas: '¿Algo más?',
+      nombre: 'Nombre', tel: 'Teléfono', moto: 'Moto', motoEj: 'Marca y modelo', cuando: '¿Cuándo te va bien traerla?', cuandoSub: 'Marca las que quieras.', manana: 'Mañana', tarde: 'Tarde', por: ['por la mañana', 'por la tarde'],
+      acepto: 'He leído la', politica: 'política de privacidad', enviar: modo === 'whatsapp' ? 'Enviar por WhatsApp' : 'Pedir cita', enviando: 'Enviando…',
+      codigo: 'Tu código es', guarda: 'Con él ves cómo va tu moto', yaesta: '¿Ya nos la has dejado?', mira: 'Mira cómo va', vera: 'Y al dejarla en el taller, el cliente ve cómo va desde el móvil', prueba: 'Pruébalo',
+      ok: 'Recibido. Te llamamos en horario de taller para acordar el día.', error: 'No se ha podido enviar. Llámanos al',
+      muestra: 'Esta web es una propuesta: no se ha enviado nada. Al taller le llegaría esto:', cabecera: 'Cita desde la web', notas: 'Notas', pasa: 'Qué le pasa', bien: 'Le va bien', faltan: 'Falta algún dato: mira los campos marcados.', telMal: 'Revisa el teléfono: necesitamos las 9 cifras para llamarte.', cualquiera: 'Cualquier día',
+    }
+  : {
+      h: texto('citaTitulo', lang), p: texto('citaTexto', lang),
+      hoja: 'Full de taller', marcado: 'El que has marcat', quitar: 'Treu', que: 'Què li passa?', queEj: 'Per exemple: no arrenca en fred', mas: 'Alguna cosa més?',
+      nombre: 'Nom', tel: 'Telèfon', moto: 'Moto', motoEj: 'Marca i model', cuando: 'Quan et va bé portar-la?', cuandoSub: 'Marca les que vulguis.', manana: 'Matí', tarde: 'Tarda', por: ['al matí', 'a la tarda'],
+      acepto: 'He llegit la', politica: 'política de privacitat', enviar: modo === 'whatsapp' ? 'Envia per WhatsApp' : 'Demanar cita', enviando: 'Enviant…',
+      codigo: 'El teu codi és', guarda: 'Amb ell veus com va la teva moto', yaesta: "Ja ens l'has deixada?", mira: 'Mira com va', vera: 'I quan la deixa al taller, el client veu com va des del mòbil', prueba: 'Prova-ho',
+      ok: 'Rebut. Et truquem en horari de taller per acordar el dia.', error: "No s'ha pogut enviar. Truca'ns al",
+      muestra: 'Aquest web és una proposta: no s\'ha enviat res. Al taller li arribaria això:', cabecera: 'Cita des del web', notas: 'Notes', pasa: 'Què li passa', bien: 'Li va bé', faltan: 'Falta alguna dada: mira els camps marcats.', telMal: 'Revisa el telèfon: necessitem les 9 xifres per trucar-te.', cualquiera: 'Qualsevol dia',
+    };
+// Días con mañana y/o tarde, según el horario del JSON.
+const dias = diasClave.map((_, i) => ({ i, corto: t.diasLetra[i], largo: t.dias[i], tramos: [horario[i].some(([a]) => a < '14:00'), horario[i].some(([a]) => a >= '14:00')] })).filter((d) => d.tramos.some(Boolean));
+const foto = Object.fromEntries(servicios.map((s) => [s.id, s.piezas[0]]));
+const cfg = { modo, clave, wa, S: serviciosMin(lang), foto, L: { quitar: L.quitar, que: L.que, mas: L.mas, enviando: L.enviando, enviar: L.enviar, cabecera: L.cabecera, notas: L.notas, pasa: L.pasa, bien: L.bien, nombre: L.nombre, tel: L.tel, moto: L.moto, faltan: L.faltan, telMal: L.telMal, cualquiera: L.cualquiera }, lang };
+---
+<section class="campo campo--rojo cita" id="cita" aria-labelledby="cita-t">
+  <div class="marco cita__fila">
+    <div class="cita__txt">
+      <h2 class="titulo" id="cita-t">{titulo ?? L.h}</h2>
+      <p class="entradilla">{L.p} <a href={telHref} data-evento="llamada">{telUnido}</a>.{mimoto && <Fragment>{' '}{L.yaesta}{' '}<a href={mimoto}>{L.mira}</a>.</Fragment>}</p>
+      <div class="cita__marcado" data-marcado hidden>
+        <h3>{L.marcado}</h3>
+        <ul></ul>
+      </div>
+      <Img n="llave-roja" anchos={[700, 1240]} sizes="(min-width: 60rem) 46vw, 1px" class="cita__llave" />
+    </div>
+    <form class="hojaf papel" data-cita data-cfg={JSON.stringify(cfg)} action={telHref} novalidate>
+      <div class="hojaf__cab"><strong>{L.hoja}</strong><span data-hoy></span></div>
+      <input type="checkbox" name="botcheck" class="oculto" tabindex="-1" aria-hidden="true" />
+      <label class="dato"><span data-que>{L.que}</span><textarea name="notas" rows="3" maxlength="1000" placeholder={L.queEj} required></textarea></label>
+      <div class="hojaf__par">
+        <label class="dato"><span>{L.nombre}</span><input type="text" name="nombre" autocomplete="name" required /></label>
+        <label class="dato"><span>{L.tel}</span><input name="telefono" type="tel" inputmode="tel" autocomplete="tel" pattern="[\s.\(\)+\-]*(?:\d[\s.\(\)+\-]*){9,15}" required /></label>
+      </div>
+      <label class="dato"><span>{L.moto}</span><input type="text" name="moto" placeholder={L.motoEj} autocomplete="off" required /></label>
+      <fieldset class="dato franjas">
+        <legend>{L.cuando}</legend>
+        <div class="franjas__plano" style={`--n:${dias.length}`}>
+          <span></span>{dias.map((d) => <span class="franjas__dia" aria-hidden="true">{d.corto}</span>)}
+          {[0, 1].map((k) => (
+            <Fragment>
+              <span aria-hidden="true">{k ? L.tarde : L.manana}</span>
+              {dias.map((d) => d.tramos[k] ? <label class="franja"><input type="checkbox" name="franja" value={`${d.largo.toLowerCase()} ${L.por[k]}`} aria-label={`${d.largo} ${L.por[k]}`} /></label> : <span class="franja franja--no" />)}
+            </Fragment>
+          ))}
+        </div>
+      </fieldset>
+      <label class="casilla"><input type="checkbox" name="privacidad" required /><span>{L.acepto} <a href={routes.privacidad[lang]} class="junto">{L.politica}</a></span></label>
+      <button type="submit" class="boton" data-enviar><Icon n={modo === 'whatsapp' ? 'wa' : 'cita'} /><span>{L.enviar}</span></button>
+      <div class="hojaf__res" role="status" data-res></div>
+      <template data-ok><p class="hojaf__ok">{L.ok}{modo === 'panel' && <span data-con-codigo hidden> {L.codigo} <b data-codigo></b>. <a href={mimoto || '#'} data-enlace>{L.guarda}</a>.</span>}</p></template>
+      <template data-error><p class="hojaf__mal">{L.error} <a href={telHref}>{telUnido}</a>.</p></template>
+      {modo === 'muestra' && <template data-muestra><p>{L.muestra}</p><pre></pre>{mimoto && <p class="hojaf__mas">{L.vera}. <a href={mimoto}>{L.prueba}</a>.</p>}</template>}
+    </form>
+  </div>
+</section>
+<script>
+  import '../scripts/cita';
+</script>
+
+<style>
+  .cita { padding-block: var(--space-9) var(--space-10); }
+  .cita__fila { display: grid; gap: var(--space-6) var(--calle); align-items: start; }
+  .cita__txt { display: grid; gap: var(--space-5); }
+  .cita__txt > :is(h2, p, div) { position: relative; z-index: 1; }
+  .cita__txt .entradilla a { font-weight: 600; white-space: nowrap; }
+  .cita__marcado h3 { font-size: var(--t-m); font-weight: 600; }
+  .cita__marcado ul { list-style: none; padding: 0; margin-top: var(--space-3); display: grid; }
+  .cita__marcado :global(li) { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding-block: var(--space-3); border-top: var(--trazo) solid var(--papel); }
+  .cita__marcado :global(li:last-child) { border-bottom: var(--trazo) solid var(--papel); }
+  .cita__marcado :global(img) { width: 4.5rem; height: 4.5rem; object-fit: contain; }
+  .cita__marcado :global(li strong) { display: block; }
+  .cita__marcado :global(li button) { min-height: 2.75rem; padding-inline: var(--space-2); text-decoration: underline; text-underline-offset: 0.18em; }
+  .cita__txt :global(.cita__llave) { display: none; }
+  .hojaf { display: grid; gap: var(--space-5); padding: clamp(1.25rem, 3.4vw, 2.5rem); }
+  .hojaf__cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-4); padding-bottom: var(--space-3); border-bottom: 4px solid var(--tinta); }
+  .hojaf__cab strong { font: 850 var(--t-xl) / 1 var(--f-rotulo); font-stretch: 80%; }
+  .hojaf__par { display: grid; gap: var(--space-5) var(--space-4); }
+  .franjas__plano { display: grid; grid-template-columns: 4.75rem repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); align-items: center; max-width: 27rem; }
+  .franjas__dia { text-align: center; font-weight: 600; }
+  .franja { display: block; min-height: 3rem; }
+  .franja input { appearance: none; display: block; width: 100%; height: 3rem; border: var(--trazo) solid var(--tinta); border-radius: 0; background: var(--papel); cursor: pointer; transition: background-color 0.14s; }
+  .franja input:checked { background: var(--rojo); }
+  .franja--no { background: var(--acero); }
+  @media (hover: hover) { .franja input:not(:checked):hover { background: var(--acero); } }
+  .hojaf .boton { justify-self: start; min-width: min(100%, 14rem); }
+  .hojaf__res:empty { display: none; }
+  .hojaf__res :global(pre) { margin-top: var(--space-3); padding: var(--space-4); background: var(--amarillo); color: var(--grafito); font: 400 var(--t-s) / 1.55 var(--f-texto); white-space: pre-wrap; overflow-wrap: break-word; }
+  .hojaf__res :global(p) { font-weight: 600; }
+  .hojaf__res :global(.hojaf__mas) { margin-top: var(--space-4); }
+  .hojaf__res :global([data-codigo]) { font: 850 var(--t-xl) / 1 var(--f-rotulo); letter-spacing: 0.08em; }
+  .hojaf__res :global(.hojaf__ok), .hojaf__res :global(.hojaf__mal) { padding: var(--space-4); background: var(--amarillo); color: var(--grafito); }
+  .hojaf.intentado .dato :invalid { border-color: var(--rojo); }
+  .hojaf.intentado .casilla :invalid { border-color: var(--rojo); }
+  @media (min-width: 36rem) { .hojaf__par { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) {
+    .cita__fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cita__txt { position: sticky; top: calc(var(--cab) + 2rem); }
+    .cita__marcado[hidden] ~ :global(.cita__llave) { display: block; margin-top: calc(-1 * var(--space-6)); }
+    .cita__marcado[hidden] ~ :global(.cita__llave img) { width: min(100%, 100svh - var(--cab) - 19rem); }
+  }
+</style>

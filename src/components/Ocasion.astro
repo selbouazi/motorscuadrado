@@ -1,0 +1,56 @@
+---
+// Motos de ocasión del taller. Sin motos, la sección no existe.
+import Foto from './Foto.astro';
+import { type Lang } from '../lib/i18n';
+import { euros } from '../lib/servicios';
+import { motos, rutaMoto, estadoTxt, datosMoto, carnesMoto } from '../lib/ocasion';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es', deEjemplo = motos.some((m) => m.ejemplo);
+const T = es
+  ? { h: 'Motos de ocasión', p: 'Pasan por nuestro taller antes de salir a la venta.', pe: 'Estas tres son de ejemplo. Las vuestras se suben desde el móvil, con foto y precio, en un par de minutos.', ej: 'Ejemplo', carne: 'Carné', pregunta: 'Preguntar precio' }
+  : { h: "Motos d'ocasió", p: 'Passen pel nostre taller abans de sortir a la venda.', pe: "Aquestes tres són d'exemple. Les vostres es pugen des del mòbil, amb foto i preu, en un parell de minuts.", ej: 'Exemple', carne: 'Carnet', pregunta: 'Preguntar preu' };
+---
+{motos.length > 0 && (
+  <section class="campo campo--acero ocas" id="ocasion" aria-labelledby="ocas-t">
+    <div class="marco">
+      <div class="ocas__cab">
+        <h2 class="titulo" id="ocas-t">{T.h}</h2>
+        <p class="entradilla">{deEjemplo ? T.pe : T.p}</p>
+      </div>
+      <ul class="ocas__lista">
+        {motos.map((m) => (
+          <li class:list={['oc', `oc--${m.estado}`]}>
+            <a href={rutaMoto(m)[lang]}>
+              <span class="oc__foto">
+                <Foto f={m.fotos[0]} {lang} alt={m.nombre} sizes="(min-width: 60rem) 30vw, (min-width: 40rem) 46vw, 92vw" />
+                {(m.ejemplo || m.estado !== 'disponible') && <span class="oc__tag">{[m.ejemplo && T.ej, m.estado !== 'disponible' && (m.ejemplo ? estadoTxt(m, lang).toLowerCase() : estadoTxt(m, lang))].filter(Boolean).join(', ')}</span>}
+              </span>
+              <h3>{m.nombre}</h3>
+              <strong class="oc__precio">{m.precio != null ? euros(m.precio, lang) : T.pregunta}</strong>
+              <span class="oc__datos">{datosMoto(m, lang).map((x) => <span>{x}</span>)}{carnesMoto(m) && <span>{T.carne} {carnesMoto(m)}</span>}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+<style>
+  .ocas { padding-block: var(--space-9) var(--space-10); }
+  .ocas__cab { display: grid; gap: var(--space-4) var(--calle); align-items: end; margin-bottom: var(--space-7); }
+  .ocas__lista { display: grid; gap: var(--space-7) var(--calle); }
+  .oc a { display: grid; gap: var(--space-2); text-decoration: none; }
+  .oc__foto { position: relative; display: block; margin-bottom: var(--space-2); }
+  .oc__foto :global(.foto) { background: var(--papel); }
+  .oc__foto::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--tinta); opacity: 0; transition: opacity 0.18s; }
+  @media (hover: hover) { .oc a:hover .oc__foto::after { opacity: 1; } }
+  .oc__tag { position: absolute; left: 0; bottom: 0; padding: var(--space-2) var(--space-3); background: var(--amarillo); color: var(--grafito); font-weight: 600; }
+  .oc--vendida :global(img) { filter: grayscale(1); }
+  .oc h3 { font-size: var(--t-xl); font-weight: 600; line-height: 1.2; }
+  .oc__precio { font: 850 clamp(2rem, 1.6rem + 1.4vw, 3rem) / 1 var(--f-rotulo); font-stretch: 78%; color: var(--rojo-hondo); }
+  .oc--vendida .oc__precio { color: var(--tinta-2); text-decoration: line-through; }
+  .oc__datos { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); color: var(--suave); }
+  @media (min-width: 40rem) { .ocas__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) { .ocas__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ocas__cab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+</style>

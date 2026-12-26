@@ -1,11 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Acciones from '../components/Acciones.astro';
+import Bloque from '../components/Bloque.astro';
+import Img from '../components/Img.astro';
+import { telHref, telUnido } from '../lib/negocio';
 ---
-<Layout lang="es" page="inicio" title="Página no encontrada | Motos Cuadrado" description="La página que buscas no existe.">
-  <div class="mx-auto max-w-3xl px-4 py-16">
-    <h1 class="text-3xl font-extrabold">Página no encontrada</h1>
-    <p class="mt-3 text-slate-700">La página que buscas no existe o ha cambiado de dirección. <a href="/" class="underline">Volver al inicio</a>.</p>
-    <div class="mt-6"><Acciones lang="es" /></div>
-  </div>
+<Layout lang="es" page="inicio" suelta noindex title="Página no encontrada | Motos Cuadrado" description="Esta página no existe o ha cambiado de dirección.">
+  <section class="portada campo">
+    <div class="marco cuadros">
+      <div class="cuadro cuadro--letra">
+        <Bloque as="h1" lineas={['Esto no', 'cuadra']} alto={0.62} hueco={0.05} />
+        <div class="perdida">
+          <p class="entradilla">Esta página no existe o ha cambiado de sitio. <span lang="ca">Aquesta pàgina no existeix o ha canviat de lloc.</span></p>
+          <div class="botones">
+            <a href="/" class="boton">Ir al inicio</a>
+            <a href="/ca/" class="boton boton--hueco" lang="ca">Anar a l'inici</a>
+            <a href={telHref} data-evento="llamada" class="boton boton--hueco">{telUnido}</a>
+          </div>
+        </div>
+      </div>
+      <div class="cuadro"><Img n="correa-vieja" anchos={[760, 1300]} sizes="(min-width: 60rem) 46vw, 92vw" pronto alt="Correa de variador con dientes rotos" /></div>
+    </div>
+  </section>
 </Layout>
+<style>.perdida { display: grid; gap: var(--space-4); }</style>

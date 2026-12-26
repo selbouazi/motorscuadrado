@@ -5,13 +5,23 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "build": "node scripts/cms.mjs && astro build",
+    "cms": "node scripts/cms.mjs",
+    "carga": "node scripts/carga.mjs",
+    "panel": "npm --prefix studio run dev",
+    "panel:demo": "npm --prefix studio run demo",
+    "pruebas": "node scripts/pruebas-panel.mjs && node scripts/pruebas-servidor.mjs",
+    "preview": "astro preview",
+    "imagenes": "node scripts/imagenes.mjs",
+    "iconos": "node scripts/iconos.mjs",
+    "hoja": "node scripts/hoja.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.1",
-    "tailwindcss": "^4.3.5"
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "fontkit": "^3.1.1",
+    "qrcode": "^1.5.4"
   }
 }

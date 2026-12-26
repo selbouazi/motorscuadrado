@@ -1,0 +1,81 @@
+---
+// ¿Cuándo le toca la ITV? Motos: a los 4 años y luego cada 2. Ciclomotores: a los 3 y luego cada 2 (RD 920/2017, administracion.gob.es).
+import type { Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const T = es
+  ? {
+      h: '¿Cuándo le toca la ITV a tu moto?', p: 'Pon la fecha de matriculación, o la de la última ITV si ya la ha pasado. Es un cálculo orientativo: manda la fecha de tu ficha técnica.',
+      tipo: 'Qué moto es', moto: 'Moto', ciclo: 'Ciclomotor de 50', mat: 'Primera matriculación', ult: 'Última ITV, si ya ha pasado alguna', calcula: 'Calcular', cal: 'Añadir al calendario', rev: 'Revisarla antes',
+      le: 'Le toca antes del', pas: 'Le tocaba antes del', falta: 'Falta', faltan: 'Faltan', dia: 'día', dias: 'días', mes: 'mes', meses: 'meses', cad: 'Si no la has pasado, está caducada. Si la has pasado, pon la fecha de la última.', mal: 'Pon una fecha que ya haya pasado.', evento: 'ITV de la moto', nota: 'Revisión antes de la ITV.', desc: 'Cita para revisarla antes: Motos Cuadrado, 977 67 48 54',
+    }
+  : {
+      h: 'Quan li toca la ITV a la teva moto?', p: "Posa la data de matriculació, o la de l'última ITV si ja l'ha passada. És un càlcul orientatiu: mana la data de la teva fitxa tècnica.",
+      tipo: 'Quina moto és', moto: 'Moto', ciclo: 'Ciclomotor de 50', mat: 'Primera matriculació', ult: "Última ITV, si ja n'ha passat alguna", calcula: 'Calcular', cal: 'Afegir al calendari', rev: 'Revisar-la abans',
+      le: "Li toca abans del", pas: 'Li tocava abans del', falta: 'Falta', faltan: 'Falten', dia: 'dia', dias: 'dies', mes: 'mes', meses: 'mesos', cad: "Si no l'has passada, està caducada. Si l'has passada, posa la data de l'última.", mal: 'Posa una data que ja hagi passat.', evento: 'ITV de la moto', nota: 'Revisió abans de la ITV.', desc: 'Cita per revisar-la abans: Motos Cuadrado, 977 67 48 54',
+    };
+---
+<section class="campo campo--amarillo itv" id="itv" aria-labelledby="itv-t" data-itv data-t={JSON.stringify(T)}>
+  <div class="marco itv__fila">
+    <div class="itv__txt">
+      <h2 class="titulo" id="itv-t">{T.h}</h2>
+      <p class="entradilla">{T.p}</p>
+    </div>
+    <form class="papel itv__hoja" novalidate>
+      <fieldset class="itv__tipo"><legend class="oculto">{T.tipo}</legend>
+        <label><input type="radio" name="tipo" value="4" checked /><span>{T.moto}</span></label>
+        <label><input type="radio" name="tipo" value="3" /><span>{T.ciclo}</span></label>
+      </fieldset>
+      <div class="itv__fechas">
+        <label class="dato"><span>{T.mat}</span><input type="date" name="mat" min="1950-01-01" /></label>
+        <label class="dato"><span>{T.ult}</span><input type="date" name="ult" min="1990-01-01" /></label>
+      </div>
+      <button class="boton" type="submit">{T.calcula}</button>
+      <div class="itv__res" role="status" data-res></div>
+      <div class="botones" data-acc hidden>
+        <a class="boton" href="#cita" data-rev>{T.rev}</a>
+        <button type="button" class="boton boton--hueco" data-cal>{T.cal}</button>
+      </div>
+    </form>
+  </div>
+</section>
+<script>
+  import { proximaItv, faltan, ics } from '../scripts/itv';
+  document.querySelectorAll<HTMLElement>('[data-itv]').forEach((s) => {
+    const T = JSON.parse(s.dataset.t!), f = s.querySelector('form')!, res = f.querySelector<HTMLElement>('[data-res]')!, acc = f.querySelector<HTMLElement>('[data-acc]')!, v = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
+    const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+    let cuando = '';
+    f.addEventListener('submit', (e) => {
+      e.preventDefault(); acc.hidden = true; const h = hoy(), ult = v('ult'), base = ult || v('mat');
+      if (!base || base > h) { res.textContent = T.mal; (f.elements.namedItem(ult ? 'ult' : 'mat') as HTMLElement).focus(); return; }
+      cuando = proximaItv(v('mat'), ult, +(f.elements.namedItem('tipo') as RadioNodeList).value);
+      const pasada = cuando < h, d = faltan(h, cuando), n = d.meses || d.dias, u = d.meses ? (n === 1 ? T.mes : T.meses) : n === 1 ? T.dia : T.dias;
+      const g = document.createElement('strong'), p = document.createElement('span');
+      g.textContent = `${pasada ? T.pas : T.le} ${new Date(cuando + 'T12:00').toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric' })}.`;
+      p.textContent = pasada ? T.cad : n ? `${n === 1 ? T.falta : T.faltan} ${n} ${u}.` : '';
+      res.replaceChildren(g, ' ', p); acc.hidden = false; f.querySelector<HTMLElement>('[data-cal]')!.hidden = pasada;
+    });
+    f.querySelector('[data-rev]')!.addEventListener('click', () => { const n = document.querySelector<HTMLTextAreaElement>('#cita [name=notas]'); if (n && !n.value.includes(T.nota)) n.value = [n.value.trim(), T.nota].filter(Boolean).join(' '); });
+    f.querySelector('[data-cal]')!.addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics(cuando, T.evento, T.desc)], { type: 'text/calendar' })); a.download = 'itv-moto.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+  });
+</script>
+<style>
+  .itv { padding-block: var(--space-9); }
+  .itv__fila { display: grid; gap: var(--space-6) var(--calle); align-items: start; }
+  .itv__txt { display: grid; gap: var(--space-5); }
+  .itv__hoja { display: grid; gap: var(--space-5); padding: clamp(1.25rem, 3.4vw, 2.5rem); justify-items: start; }
+  .itv__hoja > :not(.boton, .itv__tipo) { width: 100%; }
+  .itv__tipo { display: flex; border: var(--trazo) solid var(--tinta); }
+  .itv__tipo label { cursor: pointer; }
+  .itv__tipo label + label { border-left: var(--trazo) solid var(--tinta); }
+  .itv__tipo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .itv__tipo span { display: grid; place-items: center; min-height: 3rem; padding-inline: var(--space-4); font-weight: 600; }
+  .itv__tipo input:checked + span { background: var(--tinta); color: var(--papel); }
+  .itv__tipo input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 5px; }
+  .itv__fechas { display: grid; gap: var(--space-5) var(--space-4); align-items: end; }
+  .itv__res:empty { display: none; }
+  .itv__res { font-size: var(--t-l); }
+  @media (min-width: 36rem) { .itv__fechas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) { .itv__fila { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

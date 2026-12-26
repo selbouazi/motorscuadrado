@@ -6,6 +6,7 @@ interface Props { lang: Lang; tipo: 'avisoLegal' | 'privacidad' | 'cookies' }
 const { lang, tipo } = Astro.props;
 const es = lang === 'es';
 const L = negocio.legal;
+const panel = negocio.citasEnPanel, correo = !!negocio.formulario.web3formsAccessKey || !panel;
 const analitica = !!negocio.analitica.plausibleDominio;
 const contacto = negocio.email ? `${negocio.email} / ${negocio.telefono}` : negocio.telefono;
 const titulos = {
@@ -16,8 +17,8 @@ const titulos = {
 const titulo = titulos[tipo];
 ---
 <Layout lang={lang} page={tipo} title={`${titulo} | ${negocio.nombre}`} description={`${titulo} de la web de ${negocio.nombre} (Cunit).`}>
-  <article class="prosa mx-auto max-w-3xl px-4 py-10">
-    <h1 class="text-3xl font-extrabold">{titulo}</h1>
+  <div class="marco legal"><article class="prosa">
+    <h1 class="titulo">{titulo}</h1>
 
     {tipo === 'avisoLegal' && (es ? (
       <>
@@ -62,13 +63,13 @@ const titulo = titulos[tipo];
         <h2>Responsable del tratamiento</h2>
         <p>{L.titular} ({L.cif}), {L.domicilio}. Contacto: {contacto}.</p>
         <h2>Qué datos tratamos y para qué</h2>
-        <p>Solo los que nos das en el formulario de cita (nombre, teléfono, modelo de moto, motivo y franja preferida), para gestionar tu solicitud y llamarte para confirmarla. No los usamos para publicidad.</p>
+        <p>Solo los que nos das en la hoja de taller (nombre, teléfono, moto, qué le pasa y cuándo te va bien traerla), para llamarte y cerrar la cita{panel && ', reparar la moto y enseñarte cómo va cuando pones tu código'}. No los usamos para publicidad.</p>
         <h2>Base legal</h2>
         <p>Tu consentimiento, que das al marcar la casilla del formulario y que puedes retirar en cualquier momento.</p>
         <h2>Conservación</h2>
         <p>Conservamos los datos el tiempo necesario para atender la cita y, después, durante los plazos que exija la ley.</p>
         <h2>Destinatarios</h2>
-        <p>No cedemos tus datos a terceros salvo obligación legal. El envío del formulario lo gestiona Web3Forms como encargado del tratamiento, que nos lo reenvía por correo electrónico.</p>
+        <p>No cedemos tus datos a terceros salvo obligación legal. {panel && 'Las citas se guardan en el panel del taller, que funciona sobre Sanity, y pasan por los servidores de Cloudflare. Los dos actúan como encargados del tratamiento y pueden tratar datos fuera de la Unión Europea con las garantías que exige la ley. '}{correo && 'El envío del formulario lo gestiona Web3Forms como encargado del tratamiento, que nos lo reenvía por correo electrónico.'}</p>
         <h2>Tus derechos</h2>
         <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad de tus datos escribiendo o llamando a {contacto}. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
       </>
@@ -77,13 +78,13 @@ const titulo = titulos[tipo];
         <h2>Responsable del tractament</h2>
         <p>{L.titular} ({L.cif}), {L.domicilio}. Contacte: {contacto}.</p>
         <h2>Quines dades tractem i per a què</h2>
-        <p>Només les que ens dones al formulari de cita (nom, telèfon, model de moto, motiu i franja preferida), per gestionar la teva sol·licitud i trucar-te per confirmar-la. No les fem servir per a publicitat.</p>
+        <p>Només les que ens dones al full de taller (nom, telèfon, moto, què li passa i quan et va bé portar-la), per trucar-te i concretar la cita{panel && ", reparar la moto i ensenyar-te com va quan poses el teu codi"}. No les fem servir per a publicitat.</p>
         <h2>Base legal</h2>
         <p>El teu consentiment, que dones en marcar la casella del formulari i que pots retirar en qualsevol moment.</p>
         <h2>Conservació</h2>
         <p>Conservem les dades el temps necessari per atendre la cita i, després, durant els terminis que exigeixi la llei.</p>
         <h2>Destinataris</h2>
-        <p>No cedim les teves dades a tercers llevat d'obligació legal. L'enviament del formulari el gestiona Web3Forms com a encarregat del tractament, que ens el reenvia per correu electrònic.</p>
+        <p>No cedim les teves dades a tercers llevat d'obligació legal. {panel && 'Les cites es desen al panell del taller, que funciona sobre Sanity, i passen pels servidors de Cloudflare. Tots dos actuen com a encarregats del tractament i poden tractar dades fora de la Unió Europea amb les garanties que exigeix la llei. '}{correo && "L'enviament del formulari el gestiona Web3Forms com a encarregat del tractament, que ens el reenvia per correu electrònic."}</p>
         <h2>Els teus drets</h2>
         <p>Pots demanar l'accés, la rectificació, la supressió, l'oposició, la limitació i la portabilitat de les teves dades escrivint o trucant a {contacto}. Si creus que no hem atès bé la teva petició, pots reclamar davant l'Agència Espanyola de Protecció de Dades (aepd.es) o l'Autoritat Catalana de Protecció de Dades (apdcat.gencat.cat).</p>
       </>
@@ -93,33 +94,36 @@ const titulo = titulos[tipo];
       <>
         <p>Esta web no instala cookies propias.</p>
         <ul>
-          <li><strong>Mapa de Google:</strong> solo se carga si pulsas «Ver mapa». En ese momento Google puede instalar sus cookies, según su propia política (policies.google.com).</li>
+          <li><strong>Mapa de Google:</strong> solo se carga si pulsas «Ver el mapa aquí». En ese momento Google puede instalar sus cookies, según su propia política (policies.google.com).</li>
+          <li><strong>Hoja de taller:</strong> lo que marcas sobre tu moto se guarda en tu navegador hasta que cierras la pestaña. No sale de tu dispositivo si no envías la cita.</li>
           <li><strong>Preferencia de analítica:</strong> si aceptas o rechazas la analítica, guardamos tu elección en el almacenamiento local del navegador para no volver a preguntarte.</li>
           {analitica
             ? <li><strong>Analítica:</strong> usamos Plausible, una analítica sin cookies que no recoge datos personales, solo si la aceptas en el aviso. Sirve para contar visitas y clics en «Llamar», «WhatsApp» y en el formulario.</li>
             : <li><strong>Analítica:</strong> ahora mismo no usamos ninguna herramienta de analítica.</li>}
         </ul>
         <p>Puedes borrar las cookies y el almacenamiento local desde la configuración de tu navegador.</p>
-        <p><button type="button" class="btn-claro" data-reset-consent>Cambiar mi elección de analítica</button></p>
+        {analitica && <p><button type="button" class="boton boton--hueco" data-reset-consent>Cambiar mi elección de analítica</button></p>}
       </>
     ) : (
       <>
         <p>Aquest web no instal·la galetes pròpies.</p>
         <ul>
-          <li><strong>Mapa de Google:</strong> només es carrega si prems «Veure el mapa». En aquell moment Google pot instal·lar les seves galetes, segons la seva pròpia política (policies.google.com).</li>
+          <li><strong>Mapa de Google:</strong> només es carrega si prems «Veure el mapa aquí». En aquell moment Google pot instal·lar les seves galetes, segons la seva pròpia política (policies.google.com).</li>
+          <li><strong>Full de taller:</strong> el que marques sobre la teva moto es desa al teu navegador fins que tanques la pestanya. No surt del teu dispositiu si no envies la cita.</li>
           <li><strong>Preferència d'analítica:</strong> si acceptes o rebutges l'analítica, desem la teva elecció a l'emmagatzematge local del navegador per no tornar-te a preguntar.</li>
           {analitica
             ? <li><strong>Analítica:</strong> fem servir Plausible, una analítica sense galetes que no recull dades personals, només si l'acceptes a l'avís. Serveix per comptar visites i clics a «Trucar», «WhatsApp» i al formulari.</li>
             : <li><strong>Analítica:</strong> ara mateix no fem servir cap eina d'analítica.</li>}
         </ul>
         <p>Pots esborrar les galetes i l'emmagatzematge local des de la configuració del navegador.</p>
-        <p><button type="button" class="btn-claro" data-reset-consent>Canviar la meva elecció d'analítica</button></p>
+        {analitica && <p><button type="button" class="boton boton--hueco" data-reset-consent>Canviar la meva elecció d'analítica</button></p>}
       </>
     ))}
-  </article>
+  </article></div>
   <script is:inline>
     document.querySelectorAll('[data-reset-consent]').forEach(function (b) {
       b.addEventListener('click', function () { localStorage.removeItem('mc-consentimiento'); location.reload(); });
     });
   </script>
 </Layout>
+<style>.legal { padding-block: var(--space-8) var(--space-10); }</style>

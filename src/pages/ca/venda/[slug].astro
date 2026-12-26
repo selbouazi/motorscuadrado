@@ -1,0 +1,6 @@
+---
+import P from '../../../components/paginas/Moto.astro';
+import { motos } from '../../../lib/ocasion';
+export const getStaticPaths = () => motos.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+---
+<P lang="ca" m={Astro.props.m} />

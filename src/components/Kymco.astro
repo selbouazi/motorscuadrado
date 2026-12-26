@@ -1,0 +1,143 @@
+---
+// Gama KYMCO: el área de cada cuadrado es su cilindrada. Al elegir carné se encienden las que puedes llevar.
+import gama from '../data/kymco.json';
+import { routes, type Lang } from '../lib/i18n';
+import { euros } from '../lib/servicios';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const num = (n: number) => n.toLocaleString(es ? 'es-ES' : 'ca-ES', { maximumFractionDigits: 1 });
+const T = es
+  ? {
+      h: '¿Qué KYMCO puedes llevar con tu carné?',
+      p: 'Elige tu carné y se encienden las que puedes conducir. El área de cada cuadrado es su cilindrada.',
+      carne: 'Tu carné', moto: 'Modelos', pregunta: 'Preguntar por esta', ficha: 'Ficha en kymco.es', texto: 'Quiero información sobre la KYMCO',
+      asiento: 'asiento a', precio: 'desde', hom: 'Es un quad: el carné depende de cómo esté homologado. Pregúntanos.',
+      si: 'Puedes llevarla con el carné que has elegido.', no: 'Con el carné que has elegido no puedes llevarla.',
+    }
+  : {
+      h: 'Quina KYMCO pots portar amb el teu carnet?',
+      p: "Tria el teu carnet i s'encenen les que pots conduir. L'àrea de cada quadrat és la seva cilindrada.",
+      carne: 'El teu carnet', moto: 'Models', pregunta: 'Preguntar per aquesta', ficha: 'Fitxa a kymco.es', texto: 'Vull informació sobre la KYMCO',
+      asiento: 'seient a', precio: 'des de', hom: "És un quad: el carnet depèn de com estigui homologat. Pregunta'ns.",
+      si: 'La pots portar amb el carnet que has triat.', no: 'Amb el carnet que has triat no la pots portar.',
+    };
+const carnes = [
+  { id: 'b', n: es ? 'Coche (B)' : 'Cotxe (B)', d: es ? 'Con el de coche y más de tres años de antigüedad, hasta 125 cc en España. La CV3, de tres ruedas, a partir de los 21.' : 'Amb el de cotxe i més de tres anys d\'antiguitat, fins a 125 cc a Espanya. La CV3, de tres rodes, a partir dels 21.' },
+  { id: 'am', n: 'AM', d: es ? 'Desde los 15 años, ciclomotores de hasta 50 cc.' : 'Des dels 15 anys, ciclomotors de fins a 50 cc.' },
+  { id: 'a1', n: 'A1', d: es ? 'Desde los 16 años, motos de hasta 125 cc.' : 'Des dels 16 anys, motos de fins a 125 cc.' },
+  { id: 'a2', n: 'A2', d: es ? 'Desde los 18 años, motos de hasta 35 kW.' : 'Des dels 18 anys, motos de fins a 35 kW.' },
+  { id: 'a', n: 'A', d: es ? 'Desde los 20 años y con dos de A2, todas las motos.' : 'Des dels 20 anys i amb dos d\'A2, totes les motos.' },
+];
+const modelos = gama.modelos.filter((m) => !m.oculto).sort((a, b) => Number(a.cc > 125) - Number(b.cc > 125) || Number(a.cc >= 100) - Number(b.cc >= 100));
+const peques = modelos.filter((m) => m.cc < 100);
+const ciento = modelos.filter((m) => m.cc >= 100 && m.cc <= 125);
+const resto = modelos.filter((m) => m.cc > 125);
+// Ancho de la fila en escritorio: las de 125 van en dos pisos. Con esto la gama llena siempre el ancho, haya los modelos que haya.
+const raiz = (m: { cc: number }) => Math.sqrt(m.cc), col = Math.max(1, Math.ceil(ciento.length / 2));
+const suma = [...peques, ...resto].reduce((s, m) => s + raiz(m), 0) + (ciento.length ? col * Math.max(...ciento.map(raiz)) : 0);
+const huecos = peques.length + resto.length + (ciento.length ? col : 0) - 1;
+const lleva = (m: (typeof modelos)[number]) => m.carnes.map((c) => (c === 'b21' ? 'b' : c)).join(' ');
+const datos = Object.fromEntries(modelos.map((m) => [m.id, {
+  n: m.nombre, u: m.url, c: lleva(m), h: m.carnes.includes('hom') ? 1 : 0,
+  d: `${num(m.cc)}\u00a0cc, ${num(m.cv)}\u00a0CV, ${num(m.kg)}\u00a0kg y ${T.asiento} ${num(m.asiento / 10)}\u00a0cm.`.replace(' y ', es ? ' y ' : ' i '),
+  p: m.precio ? `${T.precio[0].toUpperCase()}${T.precio.slice(1)} ${euros(+m.precio, lang)}.` : '',
+}]));
+const inicial = datos['agility-s-125'] ? 'agility-s-125' : (ciento[0] ?? modelos[0]).id, d0 = datos[inicial];
+---
+<section class="campo gama" id="kymco" aria-labelledby="kymco-t" data-gama data-t={JSON.stringify({ hom: T.hom, si: T.si, no: T.no, texto: T.texto, ruta: routes.contacto[lang] })} data-modelos={JSON.stringify(datos)}>
+  <div class="marco">
+    <div class="gama__cab">
+      <h2 class="titulo" id="kymco-t">{T.h}</h2>
+      <p class="entradilla">{T.p}</p>
+    </div>
+    <fieldset class="gama__carnes">
+      <legend class="oculto">{T.carne}</legend>
+      {carnes.map((c, i) => <label><input type="radio" name="carne" value={c.id} checked={i === 0} /><span>{c.n}</span></label>)}
+    </fieldset>
+    <div class="gama__notas" aria-live="polite">{carnes.map((c) => <p data-nota={c.id}>{c.d}</p>)}</div>
+    <div class="gama__plano">
+      <div class="gama__fila" role="group" aria-label={T.moto} style={`--suma:${suma.toFixed(2)};--huecos:${huecos};--col:${col}`}>
+        <Fragment>{peques.map((m) => <button type="button" class="km km--50" data-km={m.id} data-c={lleva(m)} style={`--r:${Math.sqrt(m.cc).toFixed(3)}`} aria-pressed={m.id === inicial ? 'true' : 'false'}>{m.nombre}</button>)}</Fragment>
+        <div class="gama__125">{ciento.map((m) => <button type="button" class="km" data-km={m.id} data-c={lleva(m)} style={`--r:${Math.sqrt(m.cc).toFixed(3)}`} aria-pressed={m.id === inicial ? 'true' : 'false'}>{m.nombre}</button>)}</div>
+        {resto.map((m) => <button type="button" class="km" data-km={m.id} data-c={lleva(m)} style={`--r:${Math.sqrt(m.cc).toFixed(3)}`} aria-pressed={m.id === inicial ? 'true' : 'false'}>{m.nombre}<span>{m.cc} cc</span></button>)}
+      </div>
+    </div>
+    <div class="gama__ficha" aria-live="polite">
+      <h3 class="titulo titulo--m">KYMCO <span data-f="n">{d0.n}</span></h3>
+      <p><span data-f="d">{d0.d}</span> <span data-f="p">{d0.p}</span> <span data-f="s">{T.si}</span></p>
+      <div class="botones">
+        <a class="boton" data-f="a" href={`${routes.contacto[lang]}?moto=${encodeURIComponent('KYMCO ' + d0.n)}#cita`}>{T.pregunta}</a>
+        <a class="boton boton--hueco" data-f="u" href={d0.u} rel="noopener">{T.ficha}</a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gama]').forEach((g) => {
+    const M = JSON.parse(g.dataset.modelos!), T = JSON.parse(g.dataset.t!), f = (k: string) => g.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
+    const botones = [...g.querySelectorAll<HTMLButtonElement>('[data-km]')];
+    let id = botones.find((b) => b.getAttribute('aria-pressed') === 'true')!.dataset.km!;
+    const pinta = () => {
+      const m = M[id], carne = g.querySelector<HTMLInputElement>('[name=carne]:checked')!.value;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.km === id)));
+      f('n').textContent = m.n; f('d').textContent = m.d; f('p').textContent = m.p;
+      f('s').textContent = m.h ? T.hom : m.c.split(' ').includes(carne) ? T.si : T.no;
+      (f('a') as HTMLAnchorElement).href = `${T.ruta}?moto=${encodeURIComponent('KYMCO ' + m.n)}#cita`;
+      (f('u') as HTMLAnchorElement).href = m.u;
+    };
+    g.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-km]'); if (b) { id = b.dataset.km!; pinta(); } });
+    g.addEventListener('change', pinta);
+  });
+</script>
+
+<style>
+  .gama { padding-block: var(--space-10) var(--space-9); }
+  .gama__cab { display: grid; gap: var(--space-4) var(--calle); align-items: end; }
+  .gama__carnes { display: flex; flex-wrap: wrap; margin-top: var(--space-6); border: var(--trazo) solid var(--tinta); width: fit-content; }
+  .gama__carnes label { cursor: pointer; }
+  .gama__carnes label + label { border-left: var(--trazo) solid var(--tinta); }
+  .gama__carnes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .gama__carnes span { display: grid; place-items: center; min-width: 3.25rem; min-height: 3rem; padding-inline: var(--space-3); font-weight: 600; white-space: nowrap; }
+  .gama__carnes input:checked + span { background: var(--tinta); color: var(--papel); }
+  .gama__carnes input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 5px; }
+  @media (hover: hover) { .gama__carnes span:hover { background: var(--acero); } .gama__carnes input:checked + span:hover { background: var(--tinta); } }
+  .gama__notas { margin-top: var(--space-4); min-height: 3.2em; max-width: 62ch; }
+  .gama:has([value='b']:checked) [data-nota]:not([data-nota='b']), .gama:has([value='am']:checked) [data-nota]:not([data-nota='am']), .gama:has([value='a1']:checked) [data-nota]:not([data-nota='a1']), .gama:has([value='a2']:checked) [data-nota]:not([data-nota='a2']), .gama:has([value='a']:checked) [data-nota]:not([data-nota='a']) { display: none; }
+
+  .gama__plano { container-type: inline-size; margin-top: var(--space-6); }
+  .gama__fila { --g: 6px; --k: calc((100cqi - 3 * var(--g)) / 44.73); display: flex; flex-wrap: wrap; align-items: end; gap: var(--g); }
+  .gama__125 { display: contents; }
+  .km { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: start; text-align: left; width: calc(var(--r) * var(--k)); height: calc(var(--r) * var(--k)); padding: clamp(0.375rem, 0.9cqi, 0.75rem); background: var(--acero); color: var(--tinta-2); font-weight: 600; font-size: clamp(0.8125rem, 1.3cqi, 1.125rem); line-height: 1.12; transition: background-color 0.25s, color 0.25s; }
+  .km span { font-weight: 400; font-size: var(--t-s); }
+  .km::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--tinta); opacity: 0; }
+  .km[aria-pressed='true']::after { opacity: 1; }
+  .km:focus-visible { z-index: 1; }
+  .gama:has([value='b']:checked) .km[data-c~='b'], .gama:has([value='am']:checked) .km[data-c~='am'], .gama:has([value='a1']:checked) .km[data-c~='a1'], .gama:has([value='a2']:checked) .km[data-c~='a2'], .gama:has([value='a']:checked) .km[data-c~='a'] { background: var(--rojo); color: var(--papel); }
+  @media (max-width: 71.99rem) {
+    .km { order: 3; font-size: 0.8125rem; }
+    .km[data-km='cv3'], .km[data-km='xciting-vs-400'] { order: 1; font-size: 1rem; }
+    .km[data-km='dtx-350'], .km[data-km='super-dink-gt-350'], .km--50 { order: 2; }
+    .km[data-km='dtx-350'], .km[data-km='super-dink-gt-350'] { font-size: 1rem; }
+    .km--50 { font-size: 0.75rem; padding: 0.3125rem; }
+  }
+  @media (min-width: 45rem) and (max-width: 71.99rem) {
+    .gama > .marco { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: var(--calle); }
+    .gama > .marco > :not(.gama__plano, .gama__ficha) { grid-column: 1 / -1; }
+    .gama__ficha { position: sticky; top: calc(var(--cab) + var(--space-5)); align-self: start; align-content: start; }
+  }
+  @media (min-width: 72rem) {
+    .gama__fila { --g: clamp(4px, 0.5cqi, 8px); --k: calc((100cqi - var(--huecos) * var(--g)) / var(--suma)); flex-wrap: nowrap; }
+    .gama__125 { display: grid; grid-template-columns: repeat(var(--col), auto); gap: var(--g); }
+    .km--50 { font-size: clamp(0.75rem, 1cqi, 0.875rem); padding: clamp(0.1875rem, 0.45cqi, 0.375rem); }
+    .gama__125 .km { font-size: clamp(0.75rem, 1.15cqi, 1rem); padding: clamp(0.25rem, 0.6cqi, 0.5rem); }
+  }
+  .gama__ficha { display: grid; gap: var(--space-4) var(--calle); margin-top: var(--space-6); padding-top: var(--space-5); border-top: var(--trazo) solid var(--tinta); }
+  .gama__ficha > p { max-width: 46ch; min-height: 4.5em; }
+  @media (min-width: 60rem) {
+    .gama__cab { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  }
+  @media (min-width: 72rem) {
+    .gama__ficha { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto; align-items: start; }
+  }
+</style>

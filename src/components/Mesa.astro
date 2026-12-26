@@ -1,0 +1,88 @@
+---
+// La mesa de la portada: 23 piezas en una cuadrícula de 24×24 casillas. Cada servicio es un enlace que agrupa sus piezas.
+import datos from '../data/mesa.json';
+import { servicios } from '../lib/servicios';
+import { routes, type Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+type P = { o: number[]; s: number[]; z: number; ao: number[]; as: number[] };
+const piezas = datos.piezas as unknown as Record<string, P>;
+const [AW, AH] = datos.atlas.o, [SW, SH] = datos.atlas.s;
+const azar = (s: string, k: number) => { let h = 2166136261 ^ (k * 7919); for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 997) / 997; };
+const r = (v: number) => +v.toFixed(3);
+const caja = ([x, y, w, h]: number[], [ax, ay]: number[], W: number, H: number) =>
+  `--x:${x};--y:${y};--w:${w};--h:${h};--bx:${r((ax / (W - w)) * 100)}%;--by:${r((ay / (H - h)) * 100)}%;--bw:${r((W / w) * 100)}%;--bh:${r((H / h) * 100)}%`;
+// De dónde entra cada pieza en la animación de llegada: desde fuera, girada, y con un orden que barre la mesa.
+const llega = (id: string) => {
+  const [x, y, w, h] = piezas[id].o, cx = x + w / 2 - 12, cy = y + h / 2 - 12;
+  return `--z:${piezas[id].z};--dx:${r(cx * 1.1 + (azar(id, 1) - 0.5) * 9)};--dy:${r(cy * 1.1 + (azar(id, 2) - 0.5) * 9)};--gi:${Math.round((azar(id, 3) - 0.5) * 80)}deg;--t:${Math.round(((cx + cy + 24) / 48) * 620 + azar(id, 4) * 140)}ms`;
+};
+---
+<div class="mesa" id="mesa" role="group" aria-label={lang === 'es' ? 'Piezas de la moto, por tipo de avería' : "Peces de la moto, per tipus d'avaria"} style={`--at:${r(AW / AH)}`}>
+  {servicios.map((s) => {
+    const [px, py, pw, ph] = piezas[s.piezas[0]].o;
+    if (s.oculto) return (
+      <span class="srv srv--fija" aria-hidden="true" style={`--px:${px};--py:${py};--pw:${pw};--ph:${ph}`}>
+        {s.piezas.map((id) => <i class="s" style={`${caja(piezas[id].s, piezas[id].as, SW, SH)};${llega(id)}`} />)}
+        {s.piezas.map((id) => <i class="o" style={`${caja(piezas[id].o, piezas[id].ao, AW, AH)};${llega(id)}`} />)}
+      </span>
+    );
+    return (
+      <a href={s.tipo === 'busca' ? `${routes.venta[lang]}#${s.id === 'moto' ? 'kymco' : s.id}` : `${routes.taller[lang]}#${s.id}`} data-s={s.id} class:list={['srv', px > 12 ? 'srv--dcha' : '', py + ph > 21 ? 'srv--abajo' : '']} style={`--px:${px};--py:${py};--pw:${pw};--ph:${ph}`}>
+        {s.piezas.map((id) => <i class="s" style={`${caja(piezas[id].s, piezas[id].as, SW, SH)};${llega(id)}`} />)}
+        {s.piezas.map((id) => <i class="o" style={`${caja(piezas[id].o, piezas[id].ao, AW, AH)};${llega(id)}`} />)}
+        <span class="etq">{s.nombre[lang]}</span>
+      </a>
+    );
+  })}
+</div>
+<script is:inline>
+  // Antes de pintar: si se puede animar, las piezas esperan a que la imagen esté lista y entran a encajar.
+  (function () {
+    var m = document.getElementById('mesa');
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches || !('decode' in Image.prototype)) return;
+    m.classList.add('espera');
+    var hecho = false, chica = matchMedia('(max-width: 59.99rem)').matches;
+    function entra() { if (hecho) return; hecho = true; m.classList.remove('espera'); m.classList.add('entra'); setTimeout(function () { m.classList.remove('entra'); m.dispatchEvent(new CustomEvent('montada')); }, 2100); }
+    var im = new Image();
+    im.src = '/img/mesa/_piezas' + (chica ? '-p' : '') + '.avif';
+    im.decode().then(entra, entra);
+    setTimeout(entra, 3000);
+  })();
+</script>
+<script>
+  import '../scripts/mesa';
+</script>
+
+<style is:global>
+  .mesa { position: relative; aspect-ratio: 1; width: 100%; container-type: inline-size; --lx: 0; --ly: 0;
+    --atlas: image-set(url('/img/mesa/_piezas-p.avif') type('image/avif'), url('/img/mesa/_piezas-p.webp') type('image/webp'));
+    --sombras: image-set(url('/img/mesa/_sombras.avif') type('image/avif'), url('/img/mesa/_sombras.webp') type('image/webp')); }
+  @media (min-width: 60rem) { .mesa { --atlas: image-set(url('/img/mesa/_piezas.avif') type('image/avif'), url('/img/mesa/_piezas.webp') type('image/webp')); } }
+  .srv { --u: calc(100cqi / 24); position: absolute; left: calc(var(--px) * var(--u)); top: calc(var(--py) * var(--u)); width: calc(var(--pw) * var(--u)); height: calc(var(--ph) * var(--u)); }
+  .srv::before { content: ''; position: absolute; inset: -0.25rem; }
+  .srv > :is(.o, .s) { position: absolute; left: calc((var(--x) - var(--px)) * var(--u)); top: calc((var(--y) - var(--py)) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: no-repeat var(--bx) var(--by) / var(--bw) var(--bh); transition: transform 0.4s var(--sale), opacity 0.4s var(--sale); }
+  .srv > .s { z-index: 0; background-image: var(--sombras); pointer-events: none; translate: calc(var(--lx) * var(--z) * -2.4px) calc(var(--ly) * var(--z) * -2.4px); }
+  .srv > .o { z-index: 1; background-image: var(--atlas); translate: calc(var(--lx) * var(--z) * 0.8px) calc(var(--ly) * var(--z) * 0.8px); }
+  .srv > .etq { position: absolute; z-index: 4; left: 0; top: calc(100% - 0.75rem); padding: var(--space-1) var(--space-2); background: var(--papel); color: var(--tinta); font-size: var(--t-s); font-weight: 600; line-height: 1.3; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .srv--dcha > .etq { left: auto; right: 0; }
+  .srv--abajo > .etq { top: auto; bottom: calc(100% - 0.75rem); }
+  .srv:focus-visible { outline: none; }
+  .srv:focus-visible > .o { z-index: 3; outline: 3px solid var(--foco); outline-offset: 2px; }
+  .srv.asoma > .o, .srv.activa > .o { z-index: 3; transform: translateY(-1.1cqi) scale(1.045); }
+  .srv.asoma > .s, .srv.activa > .s { transform: translate(0.7cqi, 1.3cqi) scale(1.05); opacity: 0.75; }
+  .srv.asoma > .etq, .srv:focus-visible > .etq { opacity: 1; }
+  .mesa:has(.activa) .srv:not(.activa) > .o { opacity: 0.4; }
+  .mesa:has(.activa) .srv:not(.activa) > .s { opacity: 0.3; }
+  @media (hover: hover) {
+    .mesa .srv:not(.activa):hover > .o { opacity: 1; }
+    .srv:hover > .o { z-index: 3; transform: translateY(-1.1cqi) scale(1.045); }
+    .srv:hover > .s { transform: translate(0.7cqi, 1.3cqi) scale(1.05); opacity: 0.75; }
+    .srv:hover > .etq { opacity: 1; }
+  }
+  .mesa.espera :is(.o, .s) { opacity: 0; transition: none; }
+  .mesa.entra .o { animation: encaja 1s var(--encaje) var(--t) backwards; }
+  .mesa.entra .s { animation: encaja-sombra 1s var(--encaje) var(--t) backwards; }
+  @keyframes encaja { from { opacity: 0; transform: translate(calc(var(--dx) * var(--u)), calc(var(--dy) * var(--u))) rotate(var(--gi)) scale(1.35); } 35% { opacity: 1; } }
+  @keyframes encaja-sombra { from { opacity: 0; transform: translate(calc((var(--dx) + 3) * var(--u)), calc((var(--dy) + 4) * var(--u))) rotate(var(--gi)) scale(1.5); } }
+</style>

@@ -1,7 +1,13 @@
 {
+  "_publicado_ayuda": "Mientras sea false, la web se marca como propuesta (no la indexa Google, lo dice el pie y existe la página /propuesta/). Ponlo en true cuando el taller la compre.",
+  "publicado": false,
+  "_propuesta_ayuda": "Quién hace la web. Si rellenas las dos cosas, salen al final de /propuesta/ con un botón para llamarte.",
+  "propuesta": { "nombre": "", "telefono": "" },
+
   "_ayuda": "Fichero de configuración del negocio. Edita los valores entre comillas y vuelve a publicar. Las horas van en formato 24 h (\"09:30\"). Las fechas, en formato año-mes-día (\"2026-12-25\").",
 
   "nombre": "Motos Cuadrado",
+  "anosAbierto": 25,
   "telefono": "977 67 48 54",
   "telefonoInternacional": "+34977674854",
   "_whatsapp_ayuda": "Número de WhatsApp con prefijo de país y sin espacios ni '+', p. ej. 34600111222. Si está vacío, los botones de WhatsApp no se muestran.",
@@ -15,17 +21,23 @@
     "provincia": "Tarragona",
     "pais": "ES"
   },
-  "coordenadas": { "lat": 41.19899, "lng": 1.63537 },
+  "coordenadas": { "lat": 41.19905, "lng": 1.63517 },
   "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Motos+Cuadrado+Cunit",
 
-  "valoracion": { "media": 4.8, "numero": 178 },
+  "_valoracion_ayuda": "Ficha de Google. 'reparto' es cuántas opiniones hay de cada número de estrellas; la suma debe dar 'numero'.",
+  "valoracion": { "media": 4.8, "numero": 180, "reparto": { "5": 162, "4": 14, "3": 1, "2": 0, "1": 3 }, "consultado": "2026-12-22" },
 
-  "marcas": ["KYMCO"],
-  "concesionarioOficialKymco": false,
+  "_opinionesUrl_ayuda": "Enlace de Google para dejar una opinión (Perfil de empresa > Pedir reseñas). Se ofrece al entregar la moto. Vacío = no sale.",
+  "opinionesUrl": "",
+
+  "_marcas_ayuda": "Las que aparecen en la placa de la entrada del taller.",
+  "marcas": ["Honda", "Kawasaki", "Suzuki", "Yamaha", "Piaggio", "KYMCO", "Derbi"],
+  "_servicioOficial_ayuda": "Así figura el taller en el buscador de kymco.es. Vacío = no se menciona.",
+  "servicioOficial": "Servicio Oficial GENIUS",
 
   "horario": {
     "lunes": [["09:30", "13:30"], ["16:00", "20:00"]],
-    "martes": [["09:30", "13:30"], ["16:00", "20:00"]],
+    "martes": [["09:30", "13:00"], ["16:00", "20:00"]],
     "miercoles": [["09:30", "13:30"], ["16:00", "20:00"]],
     "jueves": [["09:30", "13:30"], ["16:00", "20:00"]],
     "viernes": [["09:30", "13:30"], ["16:00", "20:00"]],
@@ -39,6 +51,12 @@
     { "desde": "2027-01-01", "motivo": { "es": "Año Nuevo", "ca": "Cap d'Any" } },
     { "desde": "2027-01-06", "motivo": { "es": "Reyes", "ca": "Reis" } }
   ],
+
+  "_aviso_ayuda": "Una frase en lo más alto de la web. 'desde' y 'hasta' son opcionales.",
+  "aviso": { "activo": false, "texto": { "es": "", "ca": "" }, "desde": "", "hasta": "" },
+
+  "_citasEnPanel_ayuda": "true = las citas entran en el panel de Sanity y funciona 'Mi moto'. Necesita el servidor de Cloudflare con su clave (studio/LEEME.md).",
+  "citasEnPanel": false,
 
   "formulario": {
     "_ayuda": "Clave de acceso de Web3Forms (https://web3forms.com): se crea gratis con el correo del taller y las citas llegan a ese correo.",

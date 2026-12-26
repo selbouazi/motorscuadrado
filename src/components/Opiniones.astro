@@ -1,0 +1,68 @@
+---
+// Cada cuadrado es una opinión de Google. 162 de 180 son de cinco estrellas: nueve filas exactas de diez.
+import { ui, type Lang } from '../lib/i18n';
+import { negocio } from '../lib/negocio';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es', v = negocio.valoracion, rep = v.reparto as Record<string, number>;
+const COL = 18;
+const cuadros = [5, 4, 3, 2, 1].flatMap((n) => Array(rep[n]).fill(n) as number[]);
+const media = v.media.toLocaleString(es ? 'es-ES' : 'ca-ES');
+const mes = new Date(v.consultado + 'T12:00:00').toLocaleDateString(es ? 'es-ES' : 'ca-ES', { month: 'long', year: 'numeric' });
+// El titular sale del reparto: si cambia en el panel, cambia la frase.
+const N10 = { es: ['', '', '', '', '', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve'], ca: ['', '', '', '', '', 'Cinc', 'Sis', 'Set', 'Vuit', 'Nou'] }[lang];
+const de10 = Math.floor((rep[5] / v.numero) * 10 + 1e-9);
+const titular = de10 >= 10 ? (es ? 'Todos nos ponen cinco estrellas' : 'Tothom ens posa cinc estrelles') : de10 >= 5 ? (es ? `${N10[de10]} de cada diez nos ponen cinco estrellas` : `${N10[de10]} de cada deu ens posen cinc estrelles`) : es ? 'Lo que dicen de nosotros en Google' : 'El que diuen de nosaltres a Google';
+const T = es
+  ? {
+      h: titular,
+      p: `Cada cuadrado es una opinión: ${v.numero} en Google, con una media de ${media}. Lo que más se repite es el precio y la confianza.`,
+      est: (n: number) => `${n} ${n === 1 ? 'estrella' : 'estrellas'}`, fuente: `Datos de Google, ${mes}.`, tabla: `Reparto de las ${v.numero} opiniones de Google`,
+    }
+  : {
+      h: titular,
+      p: `Cada quadrat és una opinió: ${v.numero} a Google, amb una mitjana de ${media}. El que més es repeteix és el preu i la confiança.`,
+      est: (n: number) => `${n} ${n === 1 ? 'estrella' : 'estrelles'}`, fuente: `Dades de Google, ${mes}.`, tabla: `Repartiment de les ${v.numero} opinions de Google`,
+    };
+---
+<section class="campo campo--amarillo ops" id="opiniones" aria-labelledby="ops-t">
+  <div class="marco ops__fila">
+    <div class="ops__txt">
+      <h2 class="titulo" id="ops-t">{T.h}</h2>
+      <p class="entradilla">{T.p}</p>
+      <a href={negocio.googleMapsUrl} class="boton" rel="noopener">{ui[lang].verResenas}</a>
+    </div>
+    <figure class="ops__fig">
+      <div class="ops__plano" aria-hidden="true" style={`--col:${COL}`}>{cuadros.map((n, i) => <i data-n={n} style={`--i:${(i % COL) + Math.floor(i / COL)}`} />)}</div>
+      <figcaption>
+        <dl aria-label={T.tabla}>{[5, 4, 3, 2, 1].filter((n) => rep[n]).map((n) => <div><dt><i data-n={n} aria-hidden="true" />{T.est(n)}</dt><dd>{rep[n]}</dd></div>)}</dl>
+        <p>{T.fuente}</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .ops { padding-block: var(--space-9); }
+  .ops__fila { display: grid; gap: var(--space-7) var(--calle); align-items: center; }
+  .ops__txt { display: grid; gap: var(--space-5); justify-items: start; }
+  .ops__plano { display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); gap: clamp(3px, 0.45vw, 7px); }
+  .ops i { display: block; aspect-ratio: 1; background: var(--grafito); }
+  .ops i[data-n='4'] { background: var(--rojo-hondo); }
+  .ops i[data-n='3'] { background: var(--papel); }
+  .ops i[data-n='2'], .ops i[data-n='1'] { background: transparent; border: clamp(2px, 0.24vw, 4px) solid var(--grafito); }
+  .ops figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); font-size: var(--t-s); }
+  .ops dl { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
+  .ops dl > div { display: flex; gap: var(--space-2); }
+  .ops dt { display: flex; align-items: center; gap: var(--space-2); }
+  .ops dt i { width: 0.875rem; }
+  .ops dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (min-width: 60rem) { .ops__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ops__plano { view-timeline: --ops block; }
+      .ops__plano i { animation: cae linear both; animation-timeline: --ops; animation-range: entry calc(4% + var(--i) * 1.6%) entry calc(40% + var(--i) * 1.9%); }
+      @keyframes cae { from { transform: scale(0.3); } }
+    }
+  }
+</style>

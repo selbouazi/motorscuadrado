@@ -1,0 +1,89 @@
+---
+// Horario en cuadrados de media hora y cómo llegar.
+import Bloque from './Bloque.astro';
+import Icon from './Icon.astro';
+import { ui, routes, type Lang } from '../lib/i18n';
+import { negocio, horario, horarioFilas, cierresProximos, comoLlegarUrl, diasAbierto, texto } from '../lib/negocio';
+interface Props { lang: Lang; /** En la página de contacto el titular es el h1. */ portada?: boolean }
+const { lang, portada = false } = Astro.props;
+const H = portada ? 'h1' : 'h2';
+const es = lang === 'es', t = ui[lang];
+const h = (s: string) => +s.slice(0, 2) + +s.slice(3) / 60;
+const puntos = horario.flat(2).map(h);
+const DE = puntos.length ? Math.floor(Math.min(...puntos)) : 9, A = puntos.length ? Math.ceil(Math.max(...puntos)) + 0.5 : 20.5, N = (A - DE) * 2;
+const filas = horario.map((tr) => Array.from({ length: N }, (_, i) => tr.some(([a, b]) => DE + i / 2 >= h(a) && DE + i / 2 < h(b))));
+const horas = Array.from({ length: 12 }, (_, i) => DE + i * 2).filter((x) => (x - DE) * 2 + 3 <= N);
+const dias = diasAbierto(lang), enCunit = `${es ? 'En' : 'A'} Cunit, ${dias[0].toLowerCase()}${dias.slice(1)}`;
+const cierres = cierresProximos(lang).slice(0, 3);
+const T = es
+  ? { h: dias, h1: enCunit, ahora: 'Ahora', cierra: 'Cerramos también', calle: ['Avinguda de', 'Barcelona', negocio.direccion.calle.split(', ')[1]], mapa: 'Ver el mapa aquí', aviso: 'El mapa es de Google y puede instalar sus cookies.', mas: 'Política de cookies', a: 'Hacia Cubelles', b: 'Hacia Segur' }
+  : { h: dias, h1: enCunit, ahora: 'Ara', cierra: 'També tanquem', calle: ['Avinguda de', 'Barcelona', negocio.direccion.calle.split(', ')[1]], mapa: 'Veure el mapa aquí', aviso: 'El mapa és de Google i pot instal·lar les seves galetes.', mas: 'Política de galetes', a: 'Cap a Cubelles', b: 'Cap a Segur' };
+const { lat, lng } = negocio.coordenadas;
+---
+<section class:list={['campo donde', portada && 'donde--portada']} id="donde" aria-labelledby="donde-t">
+  <div class="marco donde__fila">
+    <div class="donde__col">
+      <H class="titulo" id="donde-t">{portada ? T.h1 : T.h}</H>
+      <div class="reloj" data-reloj data-de={DE} style={`--n:${N}`} aria-hidden="true">
+        <div class="reloj__horas">{horas.map((x) => <span style={`--c:${(x - DE) * 2 + 1}`}>{x}</span>)}</div>
+        {filas.map((f, d) => <div class="reloj__dia" data-d={d}><b>{t.diasLetra[d]}</b>{f.map((on) => <i class:list={[on && 'on']} />)}</div>)}
+      </div>
+      <dl class="donde__horas">{horarioFilas(lang).map(([d, x]) => <div><dt>{d}</dt><dd>{x}</dd></div>)}</dl>
+      {cierres.length > 0 && <p class="donde__cierres"><strong>{T.cierra}:</strong> {new Intl.ListFormat(lang).format(cierres.map((c) => `${c.fecha} (${c.porque})`))}.</p>}
+    </div>
+    <div class="donde__col donde__col--sitio">
+      <Bloque lineas={T.calle} alto={0.62} hueco={0.045} class="donde__calle" />
+      <p>{texto('sitioTexto', lang)}</p>
+      <div class="botones">
+        <a href={comoLlegarUrl} data-evento="como-llegar" rel="noopener" class="boton"><Icon n="mapa" />{t.comoLlegar}</a>
+        <button type="button" class="boton boton--hueco" data-mapa data-src={`https://maps.google.com/maps?q=${lat},${lng}&z=17&hl=${lang}&output=embed`}>{T.mapa}</button>
+      </div>
+      <p class="donde__aviso">{T.aviso} <a href={routes.cookies[lang]}>{T.mas}</a></p>
+      <div class="donde__mapa" data-mapa-caja hidden></div>
+    </div>
+  </div>
+</section>
+<script>
+  // Marca la media hora actual (hora de Madrid) en la cuadrícula.
+  const reloj = document.querySelector<HTMLElement>('[data-reloj]');
+  const pon = () => {
+    const e = (window as any).mcAhora;
+    if (!reloj || !e) return;
+    reloj.querySelectorAll('.ya').forEach((x) => x.classList.remove('ya'));
+    const i = Math.floor((e.ahora.min / 60 - +reloj.dataset.de!) * 2), fila = reloj.querySelector(`[data-d="${(e.ahora.wd + 6) % 7}"]`);
+    fila?.classList.add('ya'); fila?.querySelectorAll('i')[i]?.classList.add('ya');
+  };
+  document.addEventListener('ahora', pon); pon();
+  document.querySelector<HTMLButtonElement>('[data-mapa]')?.addEventListener('click', (e) => {
+    const b = e.currentTarget as HTMLButtonElement, c = document.querySelector<HTMLElement>('[data-mapa-caja]')!, f = document.createElement('iframe');
+    f.src = b.dataset.src!; f.title = 'Google Maps'; f.referrerPolicy = 'no-referrer-when-downgrade';
+    c.replaceChildren(f); c.hidden = false; b.remove(); f.focus();
+  });
+</script>
+
+<style>
+  .donde { padding-block: var(--space-10); }
+  .donde--portada { padding-top: var(--space-8); }
+  .donde__fila { display: grid; gap: var(--space-8) var(--calle); align-items: start; }
+  .donde__col { display: grid; gap: var(--space-5); min-width: 0; }
+  .reloj { --g: clamp(1px, 0.18vw, 3px); display: grid; gap: var(--g); font-size: var(--t-s); }
+  .reloj__horas, .reloj__dia { display: grid; grid-template-columns: 1.75rem repeat(var(--n), minmax(0, 1fr)); gap: var(--g); align-items: center; }
+  .reloj__horas span { grid-column: calc(var(--c) + 1) / span 3; font-variant-numeric: tabular-nums; color: var(--suave); }
+  .reloj b { font-weight: 600; font-size: 0.875rem; line-height: 1; }
+  .reloj i { aspect-ratio: 1; background: var(--acero); }
+  .reloj i.on { background: var(--rojo); }
+  .reloj i.ya { outline: 3px solid var(--tinta); outline-offset: 1px; z-index: 1; }
+  .reloj__dia.ya b { color: var(--rojo); }
+  .donde__horas { display: grid; }
+  .donde__horas > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); padding-block: var(--space-1); }
+  .donde__horas dt { font-weight: 600; }
+  .donde__horas dd { font-variant-numeric: tabular-nums; }
+  .donde__cierres { max-width: 52ch; }
+  .donde__col--sitio :global(.donde__calle) { color: var(--rojo); }
+  .donde__col--sitio > p:not(:global(.bloque)) { max-width: 46ch; }
+  .donde__aviso { font-size: var(--t-s); color: var(--suave); }
+  .donde__aviso:has(+ .donde__mapa:not([hidden])) { display: none; }
+  .donde__mapa { aspect-ratio: 4 / 3; background: var(--acero); }
+  .donde__mapa :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  @media (min-width: 60rem) { .donde__fila { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

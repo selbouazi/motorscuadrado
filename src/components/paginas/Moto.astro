@@ -1,0 +1,67 @@
+---
+// Ficha de una moto de ocasión: es el enlace que se pasa por WhatsApp.
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../Icon.astro';
+import Foto from '../Foto.astro';
+import { routes, ui, type Lang } from '../../lib/i18n';
+import { negocio, telHref, telUnido, whatsappHref } from '../../lib/negocio';
+import { euros } from '../../lib/servicios';
+import { rutaMoto, estadoTxt, datosMoto, carnesMoto, type Ocasion } from '../../lib/ocasion';
+interface Props { lang: Lang; m: Ocasion }
+const { lang, m } = Astro.props;
+const es = lang === 'es', t = ui[lang], precio = m.precio != null ? euros(m.precio, lang) : es ? 'Precio en tienda' : 'Preu a la botiga';
+const T = es
+  ? { title: `${m.nombre} de ocasión en Cunit | Motos Cuadrado`, todas: 'Todas las motos', quiero: 'Quiero verla', wa: `Hola, me interesa la ${m.nombre} de ocasión que he visto en vuestra web.`, ej: 'Moto de ejemplo: así quedaría una vuestra.', f: { ano: 'Año', km: 'Kilómetros', cc: 'Cilindrada', color: 'Color', carne: 'Carné', gar: 'Garantía', est: 'Estado' }, meses: 'meses' }
+  : { title: `${m.nombre} d'ocasió a Cunit | Motos Cuadrado`, todas: 'Totes les motos', quiero: "Vull veure-la", wa: `Hola, m'interessa la ${m.nombre} d'ocasió que he vist al vostre web.`, ej: "Moto d'exemple: així quedaria una de vostra.", f: { ano: 'Any', km: 'Quilòmetres', cc: 'Cilindrada', color: 'Color', carne: 'Carnet', gar: 'Garantia', est: 'Estat' }, meses: 'mesos' };
+const [km, cc] = [m.km, m.cc].map((n) => n?.toLocaleString(es ? 'es-ES' : 'ca-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions));
+const filas = [[T.f.est, estadoTxt(m, lang)], [T.f.ano, m.ano], [T.f.km, km], [T.f.cc, cc && `${cc} cc`], [T.f.color, m.color], [T.f.carne, carnesMoto(m)], [T.f.gar, m.garantiaMeses && `${m.garantiaMeses} ${T.meses}`]].filter(([, v]) => v);
+const texto = m.texto?.[lang] || m.texto?.es, wa = whatsappHref(lang, T.wa), site = Astro.site!.href;
+const cita = `${routes.contacto[lang]}?moto=${encodeURIComponent(m.nombre)}&ocasion=1#cita`;
+const ld = !m.ejemplo && {
+  '@context': 'https://schema.org', '@type': ['Product', 'Motorcycle'], name: m.nombre, ...(m.ano ? { vehicleModelDate: String(m.ano) } : {}), ...(m.color ? { color: m.color } : {}),
+  ...(m.km != null ? { mileageFromOdometer: { '@type': 'QuantitativeValue', value: m.km, unitCode: 'KMT' } } : {}), ...(m.fotos.length ? { image: m.fotos.map((f) => new URL(f.src, site).href) } : {}),
+  itemCondition: 'https://schema.org/UsedCondition',
+  ...(m.precio != null ? { offers: { '@type': 'Offer', price: m.precio, priceCurrency: 'EUR', availability: `https://schema.org/${{ disponible: 'InStock', reservada: 'LimitedAvailability', vendida: 'SoldOut' }[m.estado]}`, seller: { '@id': `${site}#negocio` } } } : {}),
+};
+---
+<Layout {lang} page="venta" rutas={rutaMoto(m)} imagen={m.fotos[0]?.src} noindex={m.ejemplo} title={T.title} description={[`${m.nombre}: ${precio}`, ...datosMoto(m, lang), `${negocio.nombre}, ${negocio.telefono}`].join('. ') + '.'}>
+  {ld && <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
+  <section class="campo ficham">
+    <div class="marco">
+      <a class="enlace" href={`${routes.venta[lang]}#ocasion`}>{T.todas}</a>
+      <div class="ficham__fila">
+        <div class="ficham__fotos">
+          {(m.fotos.length ? m.fotos : [undefined]).map((f, i) => <Foto {f} {lang} alt={`${m.nombre}, ${i + 1}`} sizes="(min-width: 60rem) 50vw, 92vw" pronto={i === 0} />)}
+        </div>
+        <div class="ficham__txt">
+          <h1 class="titulo">{m.nombre}</h1>
+          <p class="ficham__precio">{precio}</p>
+          {m.ejemplo && <p class="ficham__ej">{T.ej}</p>}
+          <dl>{filas.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {texto && <p class="ficham__desc">{texto}</p>}
+          {m.estado !== 'vendida' && (
+            <div class="botones">
+              {wa && <a class="boton" href={wa} rel="noopener" data-evento="whatsapp"><Icon n="wa" />WhatsApp</a>}
+              <a class:list={['boton', wa && 'boton--hueco']} href={cita}>{T.quiero}</a>
+              <a class="boton boton--hueco" href={telHref} data-evento="llamada"><Icon n="tel" />{t.llamarAl} {telUnido}</a>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+<style>
+  .ficham { padding-block: var(--space-5) var(--space-10); }
+  .ficham__fila { display: grid; gap: var(--space-6) var(--calle); align-items: start; margin-top: var(--space-3); }
+  .ficham__fotos { display: grid; gap: var(--space-3); }
+  .ficham__txt { display: grid; gap: var(--space-5); }
+  .ficham__precio { font: 850 var(--t-h2) / 1 var(--f-rotulo); font-stretch: 74%; color: var(--rojo); }
+  .ficham__ej { justify-self: start; padding: var(--space-2) var(--space-3); background: var(--amarillo); color: var(--grafito); font-weight: 600; }
+  .ficham dl { border-top: var(--trazo) solid var(--tinta); }
+  .ficham dl > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); padding-block: var(--space-3); border-bottom: 1px solid var(--linea); }
+  .ficham dt { color: var(--suave); }
+  .ficham dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ficham__desc { max-width: 56ch; white-space: pre-line; }
+  @media (min-width: 60rem) { .ficham__fila { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ficham__txt { position: sticky; top: calc(var(--cab) + 1.5rem); } }
+</style>

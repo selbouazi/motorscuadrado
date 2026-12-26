@@ -1,0 +1,65 @@
+---
+// Cuadrado blanco que se desliza sobre el rótulo al tocar una pieza: qué hacemos y qué le notas.
+import Bloque from './Bloque.astro';
+import Icon from './Icon.astro';
+import { visibles as servicios } from '../lib/servicios';
+import { ui, type Lang } from '../lib/i18n';
+import { telHref } from '../lib/negocio';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es', t = ui[lang];
+---
+<section class="hoja papel" id="hoja" aria-label={es ? '¿Qué le pasa a tu moto?' : 'Què li passa a la teva moto?'} tabindex="-1" hidden>
+  <button type="button" class="hoja__cierra" data-cierra><Icon n="x" /><span class="oculto">{es ? 'Cerrar' : 'Tanca'}</span></button>
+  {servicios.map((s) => (
+    <div class="hoja__s" data-hoja={s.id} hidden>
+      <div class="hoja__cab">
+        <Bloque as="h2" lineas={s.rotulo?.[lang] ?? [s.nombre[lang]]} alto={s.rotulo ? 0.27 : 0.15} hueco={0.045} />
+        <p>{s.que[lang]}</p>
+      </div>
+      <fieldset>
+        <legend>{s.tipo === 'busca' ? (es ? '¿Qué buscas?' : 'Què busques?') : es ? '¿Qué le notas?' : 'Què li notes?'}</legend>
+        <div class="hoja__casillas">
+          {s.sintomas[lang].map((x, i) => <label class="casilla"><input type="checkbox" data-marca={s.id} value={i} />{x}</label>)}
+        </div>
+      </fieldset>
+    </div>
+  ))}
+  <div class="botones hoja__botones">
+    <a href="#cita" class="boton" data-cierra="cita">{es ? 'Pedir cita con esto' : 'Demanar cita amb això'}</a>
+    <a href={telHref} data-evento="llamada" class="boton boton--hueco"><Icon n="tel" />{t.llamar}</a>
+  </div>
+</section>
+
+<style>
+  .hoja { position: fixed; z-index: 55; inset: auto 0 0; max-height: calc(100svh - var(--cab) - 4rem); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5) var(--margen) calc(var(--space-4) + env(safe-area-inset-bottom)); display: grid; gap: var(--space-4); box-shadow: 0 -0.5rem 2.5rem var(--velo); }
+  .hoja:focus { outline: none; }
+  .hoja__cierra { position: absolute; z-index: 1; right: var(--space-2); top: var(--space-2); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  .hoja__cierra :global(svg) { width: 1.375rem; height: 1.375rem; }
+  .hoja__s { display: grid; gap: var(--space-3); padding-right: 0; container-type: inline-size; }
+  .hoja__cab { display: grid; gap: var(--space-4); }
+  .hoja__cab > :global(.bloque) { width: calc(100% - 3rem); color: var(--rojo); }
+  .hoja__cab > p { max-width: 38ch; }
+  legend { font-weight: 600; margin-bottom: var(--space-2); }
+  .hoja__casillas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: var(--trazo) solid var(--tinta); }
+  .hoja__casillas .casilla { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: var(--trazo) solid var(--tinta); min-height: 3.75rem; font-size: var(--t-s); }
+  .hoja__casillas .casilla:nth-child(even) { padding-left: var(--space-3); border-left: var(--trazo) solid var(--tinta); }
+  .hoja__casillas .casilla:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: -4px; }
+  .hoja__casillas .casilla input:focus-visible { outline: none; }
+  .hoja__botones > * { flex: 1 1 auto; }
+  @media (hover: hover) { .hoja__cierra:hover { color: var(--rojo); } .hoja__casillas .casilla:hover { background: var(--acero); } }
+  @media (max-height: 30rem) and (max-width: 59.99rem) { .hoja__cab > :global(.bloque) { width: min(100% - 3rem, 13rem); } }
+  @media (min-width: 60rem) {
+    .hoja { position: absolute; z-index: 5; inset: 0; max-height: none; overflow: auto; padding: var(--space-6); gap: var(--space-5); grid-template-rows: 1fr auto; box-shadow: none; }
+    .hoja__cierra { right: var(--space-4); top: var(--space-4); }
+    .hoja__s { align-content: space-between; }
+    .hoja__cab > p { font-size: var(--t-l); }
+    .hoja__casillas .casilla { font-size: var(--t-m); min-height: clamp(3.75rem, 15cqi, 5.5rem); }
+    .hoja__botones > * { flex: 0 1 auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hoja { animation: sube 0.42s var(--sale); }
+    @keyframes sube { from { transform: translateY(100%); } }
+    @media (min-width: 60rem) { .hoja { animation-name: desliza; } @keyframes desliza { from { clip-path: inset(0 0 0 100%); transform: translateX(3rem); } to { clip-path: inset(0); } } }
+  }
+</style>

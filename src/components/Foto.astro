@@ -1,0 +1,14 @@
+---
+// Foto subida desde el panel, o el hueco donde iría.
+import type { FotoWeb } from '../lib/ocasion';
+import type { Lang } from '../lib/i18n';
+interface Props { f?: FotoWeb; lang: Lang; alt?: string; sizes: string; pronto?: boolean }
+const { f, lang, alt = '', sizes, pronto = false } = Astro.props;
+---
+{f
+  ? <img class="foto" src={f.peq} srcset={`${f.peq} ${Math.min(820, f.w)}w, ${f.src} ${f.w}w`} {sizes} width={f.w} height={f.h} alt={f.alt?.[lang] || f.alt?.es || alt} loading={pronto ? 'eager' : 'lazy'} decoding="async" fetchpriority={pronto ? 'high' : undefined} />
+  : <span class="foto foto--hueco">{lang === 'es' ? 'Aquí va vuestra foto' : 'Aquí va la vostra foto'}</span>}
+<style>
+  .foto { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--acero); color: var(--tinta-2); }
+  .foto--hueco { display: grid; place-items: center; padding: var(--space-4); text-align: center; font-size: var(--t-s); }
+</style>

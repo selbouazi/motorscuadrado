@@ -1,0 +1,97 @@
+---
+// ¿Cómo va mi moto? El cliente pone su código y ve en qué paso está; si hay presupuesto, lo acepta desde aquí.
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../Icon.astro';
+import { routes, ui, type Lang } from '../../lib/i18n';
+import { negocio, telHref, telUnido } from '../../lib/negocio';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es', t = ui[lang], demo = !negocio.citasEnPanel;
+const T = es
+  ? {
+      title: '¿Cómo va mi moto? | Motos Cuadrado, Cunit', desc: 'Mira en qué punto está tu moto en el taller de Motos Cuadrado y acepta el presupuesto desde el móvil.',
+      h: '¿Cómo va mi moto?', p: 'Pon el código que te dimos y las cuatro últimas cifras de tu teléfono.', cod: 'Código', tel: 'Últimas 4 cifras', ver: 'Ver cómo va',
+      demo: 'Esto es una demostración con una moto inventada. Pulsa «Ver cómo va».', buscando: 'Buscando…',
+      pasos: ['Cita', 'En el taller', 'Lista', 'Entregada'],
+      est: { nueva: ['Tenemos tu cita', 'Te llamamos en horario de taller para acordar el día.'], citada: ['Te esperamos', 'La cita está acordada. Si no puedes venir, avísanos.'], taller: ['Estamos con ella', 'La moto está en el taller.'], pieza: ['Falta una pieza', 'La hemos pedido. En cuanto llegue, seguimos.'], lista: ['Ya puedes venir a por ella', 'Está lista. Mira el horario antes de salir.'], entregada: ['Entregada', 'Gracias por confiar en nosotros.'], cancelada: ['Cita anulada', 'Si es un error, llámanos.'] },
+      pre: 'Presupuesto', acepto: 'Aceptar presupuesto', no: 'Prefiero hablarlo', si: 'Aceptado. Nos ponemos con ella.', hablar: 'Anotado: te llamamos para comentarlo.', nada: 'No encontramos ninguna moto con esos datos. Repásalos o llámanos al', falla: 'Ahora mismo no podemos mirarlo. Llámanos al', muchas: 'Demasiados intentos seguidos. Prueba en un minuto o llámanos al',
+      opi: 'Dejar una opinión en Google', act: 'Actualizado', falta: 'Son 6 letras y números, y 4 cifras.',
+      ej: { moto: 'KYMCO Agility S 125', mensaje: 'Las pastillas de delante están gastadas y el disco tiene marca. Te hemos preparado el presupuesto.', detalle: 'Disco y pastillas delanteras, con montaje' }, ejt: 'Ejemplo. Los importes son inventados.',
+    }
+  : {
+      title: 'Com va la meva moto? | Motos Cuadrado, Cunit', desc: 'Mira en quin punt està la teva moto al taller de Motos Cuadrado i accepta el pressupost des del mòbil.',
+      h: 'Com va la meva moto?', p: 'Posa el codi que et vam donar i les quatre últimes xifres del teu telèfon.', cod: 'Codi', tel: 'Últimes 4 xifres', ver: 'Veure com va',
+      demo: "Això és una demostració amb una moto inventada. Prem «Veure com va».", buscando: 'Buscant…',
+      pasos: ['Cita', 'Al taller', 'Llesta', 'Lliurada'],
+      est: { nueva: ['Tenim la teva cita', 'Et truquem en horari de taller per acordar el dia.'], citada: ["T'esperem", "La cita està acordada. Si no pots venir, avisa'ns."], taller: ['Hi estem posats', 'La moto és al taller.'], pieza: ['Falta una peça', "L'hem demanada. Quan arribi, continuem."], lista: ['Ja la pots venir a buscar', "Està llesta. Mira l'horari abans de sortir."], entregada: ['Lliurada', 'Gràcies per confiar en nosaltres.'], cancelada: ['Cita anul·lada', "Si és un error, truca'ns."] },
+      pre: 'Pressupost', acepto: 'Acceptar pressupost', no: "Prefereixo parlar-ne", si: "Acceptat. Ens hi posem.", hablar: "Anotat: et truquem per comentar-ho.", nada: "No trobem cap moto amb aquestes dades. Repassa-les o truca'ns al", falla: "Ara mateix no ho podem mirar. Truca'ns al", muchas: "Massa intents seguits. Prova d'aquí a un minut o truca'ns al",
+      opi: 'Deixar una opinió a Google', act: 'Actualitzat', falta: 'Són 6 lletres i números, i 4 xifres.',
+      ej: { moto: 'KYMCO Agility S 125', mensaje: "Les pastilles de davant estan gastades i el disc té marca. T'hem preparat el pressupost.", detalle: 'Disc i pastilles davanteres, amb muntatge' }, ejt: 'Exemple. Els imports són inventats.',
+    };
+const cfg = { demo, lang, opi: negocio.opinionesUrl, T: { est: T.est, buscando: T.buscando, ver: T.ver, si: T.si, hablar: T.hablar, nada: T.nada, falla: T.falla, muchas: T.muchas, act: T.act, falta: T.falta, ej: T.ej } };
+---
+<Layout {lang} page="miMoto" title={T.title} description={T.desc} noindex>
+  <section class="campo mim" data-mimoto data-cfg={JSON.stringify(cfg)}>
+    <div class="marco mim__fila">
+      <div class="mim__txt">
+        <h1 class="titulo">{T.h}</h1>
+        <p class="entradilla">{demo ? T.demo : T.p}</p>
+        <form novalidate>
+          <label class="dato"><span>{T.cod}</span><input type="text" name="codigo" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" required value={demo ? 'CUADRA' : ''} /></label>
+          <label class="dato"><span>{T.tel}</span><input type="text" name="tel4" maxlength="4" inputmode="numeric" autocomplete="off" required value={demo ? '0000' : ''} /></label>
+          <button class="boton" type="submit"><span>{T.ver}</span></button>
+        </form>
+        <p class="mim__aviso" role="status" data-aviso></p>
+      </div>
+      <div class="mim__res campo--acero" data-res tabindex="-1" hidden>
+        <ol class="mim__pasos">{T.pasos.map((p) => <li><i /><span>{p}</span></li>)}</ol>
+        <div class="mim__est"><p data-moto></p><h2 class="titulo titulo--m" data-h></h2><p data-p></p><blockquote data-msj hidden></blockquote></div>
+        <div class="mim__pre papel" data-pre hidden>
+          <h3>{T.pre}</h3><p class="mim__imp" data-imp></p><p data-det></p>
+          <div class="botones" data-pide><button type="button" class="boton" data-acepta="1">{T.acepto}</button><button type="button" class="boton boton--hueco" data-acepta="0">{T.no}</button></div>
+          <p class="mim__hecho" role="status" data-hecho></p>
+        </div>
+        <div class="botones">
+          <a class="boton boton--hueco" href={telHref} data-evento="llamada"><Icon n="tel" />{t.llamarAl} {telUnido}</a>
+          <a class="boton boton--hueco" href={routes.contacto[lang]} data-hora hidden>{t.horario}</a>
+          {negocio.opinionesUrl && <a class="boton" href={negocio.opinionesUrl} rel="noopener" data-opi hidden>{T.opi}</a>}
+        </div>
+        {demo && <p class="mim__pie">{T.ejt}</p>}
+        <p class="mim__pie" data-act></p>
+      </div>
+    </div>
+    <template data-tel><a href={telHref}>{telUnido}</a></template>
+  </section>
+</Layout>
+<script>
+  import '../../scripts/mimoto';
+</script>
+<style>
+  .mim { padding-block: var(--space-8) var(--space-10); min-height: 60svh; }
+  .mim__fila { display: grid; gap: var(--space-7) var(--calle); align-items: start; }
+  .mim__txt { display: grid; gap: var(--space-5); }
+  .mim form { display: grid; gap: var(--space-4); max-width: 28rem; }
+  .mim [name='codigo'] { text-transform: uppercase; }
+  .mim .dato input:not([type='checkbox']) { font: 850 var(--t-xl) / 1 var(--f-rotulo); letter-spacing: 0.12em; }
+  .mim form .boton { justify-self: start; }
+  .mim__aviso:empty { display: none; }
+  .mim__aviso { padding: var(--space-4); background: var(--amarillo); color: var(--grafito); max-width: 28rem; }
+  .mim__res { display: grid; gap: var(--space-6); padding: clamp(1.25rem, 3.4vw, 2.5rem); background: var(--fondo); }
+  .mim__res:focus { outline: none; }
+  .mim__pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); font-size: var(--t-s); }
+  .mim__pasos i { display: block; aspect-ratio: 1; border: 4px solid var(--tinta); background: linear-gradient(var(--rojo) 0 0) no-repeat 0 100% / 100% 0; transition: background-size 0.6s var(--encaje); }
+  .mim__pasos :global(.hecho) i { background-size: 100% 100%; }
+  .mim__pasos :global(.ahora) i { background-size: 100% 50%; }
+  .mim__pasos span { display: block; margin-top: var(--space-2); line-height: 1.2; }
+  .mim__pasos :global([aria-current]) span { font-weight: 600; }
+  .mim__est { display: grid; gap: var(--space-3); }
+  .mim blockquote { margin: 0; padding: var(--space-4); background: var(--amarillo); color: var(--grafito); max-width: 56ch; white-space: pre-line; }
+  .mim__pre { display: grid; gap: var(--space-3); padding: var(--space-5); }
+  .mim__pre h3 { font-size: var(--t-m); font-weight: 600; }
+  .mim__imp { font: 850 var(--t-h2) / 1 var(--f-rotulo); font-stretch: 74%; }
+  .mim__hecho { font-weight: 600; }
+  .mim__hecho:empty { display: none; }
+  .mim__pie { font-size: var(--t-s); color: var(--suave); }
+  .mim__pie:empty { display: none; }
+  @media (min-width: 60rem) { .mim__fila { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

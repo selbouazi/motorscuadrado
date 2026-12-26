@@ -1,0 +1,42 @@
+{
+  "portadaFrase": {
+    "es": "Más de 25 años arreglando motos. Toca la pieza que te preocupa y cuéntanos qué le notas.",
+    "ca": "Més de 25 anys arreglant motos. Toca la peça que et preocupa i explica'ns què li notes."
+  },
+  "tallerFrase": {
+    "es": "Marca lo que le notas a tu moto y pide cita con la lista hecha. Si no sabes qué es, tráela igual.",
+    "ca": "Marca què li notes a la teva moto i demana cita amb la llista feta. Si no saps què és, porta-la igualment."
+  },
+  "ventaFrase": {
+    "es": "Te decimos precio, disponibilidad y cuál te encaja por carné, altura y uso.",
+    "ca": "Et diem preu, disponibilitat i quina t'encaixa per carnet, alçada i ús."
+  },
+  "citaTitulo": {
+    "es": "Cuéntanos qué le pasa y te llamamos",
+    "ca": "Explica'ns què li passa i et truquem"
+  },
+  "citaTexto": {
+    "es": "Te llamamos en horario de taller para acordar el día. Si te va mejor, llama tú:",
+    "ca": "Et truquem en horari de taller per acordar el dia. Si et va millor, truca tu:"
+  },
+  "garantiaTexto": {
+    "es": "La garantía 3+2 es de KYMCO. La ampliación se contrata durante el primer mes desde la matriculación, desde 95,60 €.",
+    "ca": "La garantia 3+2 és de KYMCO. L'ampliació es contracta durant el primer mes des de la matriculació, des de 95,60 €."
+  },
+  "packsTexto": {
+    "es": "Como Servicio Oficial GENIUS trabajamos con los packs de mantenimiento de la marca: Start, Start+ y Total. Pregúntanos cuál te sale a cuenta.",
+    "ca": "Com a Servicio Oficial GENIUS treballem amb els packs de manteniment de la marca: Start, Start+ i Total. Pregunta'ns quin et surt a compte."
+  },
+  "cascoTitulo": {
+    "es": "El casco se elige probándoselo",
+    "ca": "El casc es tria emprovant-se'l"
+  },
+  "cascoTexto": {
+    "es": "Tiene que apretar sin hacer daño y no moverse cuando giras la cabeza. En la tienda tienes una pared de cascos y chaquetas para salir de dudas.",
+    "ca": "Ha d'estrènyer sense fer mal i no moure's quan gires el cap. A la botiga tens una paret de cascos i jaquetes per sortir de dubtes."
+  },
+  "sitioTexto": {
+    "es": "Estamos en la C-31, la carretera que cruza Cunit entre Cubelles y Segur de Calafell. La entrada es accesible en silla de ruedas.",
+    "ca": "Som a la C-31, la carretera que travessa Cunit entre Cubelles i Segur de Calafell. L'entrada és accessible amb cadira de rodes."
+  }
+}

@@ -1,0 +1,7 @@
+---
+// /propuesta/ solo se genera mientras la web no está publicada (negocio.json, "publicado").
+import Propuesta from '../components/paginas/Propuesta.astro';
+import { negocio } from '../lib/negocio';
+export const getStaticPaths = () => (negocio.publicado ? [] : [{ params: { propuesta: 'propuesta' } }]);
+---
+<Propuesta lang="es" />

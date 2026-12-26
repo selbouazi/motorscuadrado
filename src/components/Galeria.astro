@@ -1,0 +1,24 @@
+---
+// Fotos del taller, subidas desde el panel. Sin fotos, la sección no existe.
+import datos from '../data/galeria.json';
+import Foto from './Foto.astro';
+import type { FotoWeb } from '../lib/ocasion';
+import type { Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fotos = datos as unknown as FotoWeb[];
+---
+{fotos.length > 0 && (
+  <section class="campo gale" aria-labelledby="gale-t">
+    <div class="marco">
+      <h2 class="titulo" id="gale-t">{lang === 'es' ? 'El taller por dentro' : 'El taller per dins'}</h2>
+      <div class="gale__plano">{fotos.map((f) => <Foto {f} {lang} sizes="(min-width: 60rem) 32vw, 46vw" />)}</div>
+    </div>
+  </section>
+)}
+<style>
+  .gale { padding-block: var(--space-9); }
+  .gale__plano { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(4px, 0.6vw, 10px); margin-top: var(--space-6); }
+  .gale__plano > :global(:first-child:nth-last-child(odd)) { grid-column: 1 / -1; aspect-ratio: 2; }
+  @media (min-width: 60rem) { .gale__plano { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gale__plano > :global(:first-child:nth-last-child(odd)) { grid-column: auto; aspect-ratio: 1; } .gale__plano > :global(:first-child:nth-last-child(3n + 2)) { grid-column: span 2; aspect-ratio: auto; height: 100%; } }
+</style>
