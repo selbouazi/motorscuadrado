@@ -38,14 +38,14 @@ En `studio/`, `npm run demo` y abrir http://localhost:3335. Es el panel de verda
 
 ## Puesta en marcha (una vez)
 
-Los pasos 1 a 4 están hechos el 26/12/2026: proyecto «Motos Cuadrado», `yeh4611n`. Faltan del 5 al 10.
+Los pasos 1 a 5 están hechos el 26/12/2026: proyecto «Motos Cuadrado», `yeh4611n`. Faltan del 6 al 10.
 
 1. **Entrar:** en `studio/`, `npm install` y `npx sanity login`.
 2. **Crear el proyecto** y copiar su ID en `proyecto.json`:
    `npx sanity projects create "Motos Cuadrado" --dataset=production --dataset-visibility=public`
 3. **Cargar lo que ya tiene la web:** en la raíz, `npm run carga`; en `studio/`, `npm run cargar`. No pisa lo que ya haya.
 4. **Probarlo:** en `studio/`, `npm run dev` y abrir http://localhost:3336. Para verlo en la web local, `npm run cms` en la raíz. Ese puerto ya tiene permiso (`npx sanity cors add http://localhost:3336 --credentials`).
-5. **Publicar el panel:** `npm run deploy` en `studio/`. Queda en `https://motos-cuadrado.sanity.studio` si el nombre está libre.
+5. **Publicar el panel:** `npm run deploy` en `studio/`. Está en https://motos-cuadrado.sanity.studio. Hay que repetirlo cada vez que se cambie algo de `studio/`.
 6. **Publicar la web con su servidor en Cloudflare:** Workers, conectar el repositorio; compilar con `npm run build` y publicar con `npx wrangler deploy` (la configuración está en `wrangler.jsonc`).
 7. **Dar permiso al servidor:** en sanity.io/manage → *API* → *Tokens*, crear uno de tipo *Editor*. En Cloudflare, guardarlo como secreto con el nombre `SANITY_TOKEN`. No va en ningún archivo.
 8. **Encender las citas:** `"citasEnPanel": true` en `src/data/negocio.json` y la dirección de la web en `webUrl`, en `proyecto.json` (para los enlaces de WhatsApp). Volver a publicar web y panel.

@@ -11,3 +11,6 @@ blender/__pycache__
 # Notas y material de quien hace la web: el repositorio es público
 /docs/
 /venta/
+
+.vercel
+.env*
