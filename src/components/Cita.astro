@@ -46,7 +46,8 @@ const cfg = { modo, clave, wa, S: serviciosMin(lang), foto, L: { quitar: L.quita
       </div>
       <Img n="llave-roja" anchos={[700, 1240]} sizes="(min-width: 60rem) 46vw, 1px" class="cita__llave" />
     </div>
-    <form class="hojaf papel" data-cita data-cfg={JSON.stringify(cfg)} action={telHref} novalidate>
+    <form class="hojaf papel" data-cita data-cfg={JSON.stringify(cfg)} method="post" novalidate>
+      <noscript><p><strong>{lang === 'es' ? 'Tu navegador no puede enviar esta hoja. Llámanos:' : 'El teu navegador no pot enviar aquest full. Truca\'ns:'} <a href={telHref}>{telUnido}</a></strong></p></noscript>
       <div class="hojaf__cab"><strong>{L.hoja}</strong><span data-hoy></span></div>
       <input type="checkbox" name="botcheck" class="oculto" tabindex="-1" aria-hidden="true" />
       <label class="dato"><span data-que>{L.que}</span><textarea name="notas" rows="3" maxlength="1000" placeholder={L.queEj} required></textarea></label>
