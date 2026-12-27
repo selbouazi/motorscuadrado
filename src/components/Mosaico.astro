@@ -1,18 +1,20 @@
 ---
 // Rectángulo de 33×32 dividido en nueve cuadrados distintos, sin huecos (Moroń, 1925). Cada uno, un trabajo del taller.
 import Img from './Img.astro';
+import gama from '../data/kymco.json';
 import { routes, type Lang } from '../lib/i18n';
-import { negocio } from '../lib/negocio';
+import { negocio, texto } from '../lib/negocio';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const es = lang === 'es', taller = routes.taller[lang], venta = routes.venta[lang];
 const lista = new Intl.ListFormat(lang).format(negocio.marcas);
 const T = es
-  ? { h: 'Del pinchazo a la moto nueva', p: `En la placa de la entrada están ${lista}. ¿La tuya es otra? Llama y te decimos si la tocamos.` }
-  : { h: 'De la punxada a la moto nova', p: `A la placa de l'entrada hi ha ${lista}. La teva és una altra? Truca i et diem si la toquem.` };
+  ? { p: `En la placa de la entrada están ${lista}. ¿La tuya es otra? Llama y te decimos si la tocamos.` }
+  : { p: `A la placa de l'entrada hi ha ${lista}. La teva és una altra? Truca i et diem si la toquem.` };
+const cc = gama.modelos.filter((m) => !m.oculto).map((m) => m.cc), rango = `${Math.min(...cc)} a ${Math.max(...cc)}`;
 const teselas = [
   { n: 'neumaticos', a: [760, 1480], c: [0, 0, 18], f: 'rojo', href: `${taller}#neumaticos`, t: es ? ['Neumáticos', 'Pinchazos, cambio y equilibrado'] : ['Pneumàtics', 'Punxades, canvi i equilibratge'] },
-  { n: 'kymco', a: [760, 1240], c: [18, 0, 15], f: 'acero', href: venta, t: es ? ['Motos KYMCO', `De 50 a 575 cc. ${negocio.servicioOficial}`] : ['Motos KYMCO', `De 50 a 575 cc. ${negocio.servicioOficial}`] },
+  { n: 'kymco', a: [760, 1240], c: [18, 0, 15], f: 'acero', href: venta, t: es ? ['Motos KYMCO', `De ${rango} cc. ${negocio.servicioOficial}`] : ['Motos KYMCO', `De ${rango} cc. ${negocio.servicioOficial}`] },
   { n: 'frenos', a: [420, 760, 1160], c: [0, 18, 14], f: 'grafito', href: `${taller}#frenos`, t: es ? ['Frenos', 'Pastillas, discos y líquido'] : ['Frens', 'Pastilles, discos i líquid'] },
   { n: 'variador', a: [420, 640, 840], c: [14, 22, 10], f: 'amarillo', href: `${taller}#variador`, t: es ? ['Variador y correa', 'Para que el scooter vuelva a tirar'] : ['Variador i corretja', "Perquè l'escúter torni a tirar"] },
   { n: 'revision', a: [420, 560, 680], c: [25, 15, 8], f: 'amarillo', href: `${taller}#revision`, t: es ? ['Revisión', 'Aceite, filtros y niveles'] : ['Revisió', 'Oli, filtres i nivells'] },
@@ -26,7 +28,7 @@ const area = ([x, y, s]: readonly number[]) => `grid-area:${y + 1}/${x + 1}/span
 <section class="campo mosaico" aria-labelledby="mosaico-t">
   <div class="marco">
     <div class="mosaico__cab">
-      <h2 class="titulo" id="mosaico-t">{T.h}</h2>
+      <h2 class="titulo" id="mosaico-t">{texto('trabajosTitulo', lang)}</h2>
       <p class="entradilla">{T.p}</p>
     </div>
     <div class="mosaico__plano">

@@ -1,10 +1,10 @@
 // Trae del panel (Sanity) lo publicado y lo deja en src/data/; las fotos, en public/img/cms/. Uso: npm run cms (npm run build lo hace solo).
 // Si el panel no está conectado o no responde, no toca nada: la web se compila con lo último que hay. Una parte vacía o mal rellenada tampoco pisa lo que había.
 // Las fichas de clientes no pasan por aquí: esta consulta va sin clave y no las ve.
-import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { pathToFileURL } from 'node:url'; import { isDeepStrictEqual } from 'node:util'; import { DATOS, leeDatos } from './carga.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { pathToFileURL } from 'node:url'; import { isDeepStrictEqual } from 'node:util'; import { DATOS, leeDatos } from './carga.mjs'; import { REDES, enlaceRed } from './redes.mjs';
 const FOTOS = 'public/img/cms', FOTO = '{ crop, alt{es, ca}, "url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height }';
 export const CONSULTA = `{
-  ${['horario', 'aviso', 'opiniones', 'textos', 'negocio'].map((d) => `"${d}": *[_id == "${d}"][0]`).join(', ')},
+  ${['horario', 'aviso', 'opiniones', 'textos', 'negocio', 'redes', 'secciones'].map((d) => `"${d}": *[_id == "${d}"][0]`).join(', ')},
   "galeria": *[_id == "galeria"][0]{ fotos[]${FOTO} },
   "servicios": *[_type == "servicio" && !(_id in path("drafts.**"))], "modelos": *[_type == "modelo" && !(_id in path("drafts.**"))] | order(orden asc, _createdAt asc),
   "ocasion": *[_type == "ocasion" && !(_id in path("drafts.**"))] | order(_createdAt desc){ ..., fotos[]${FOTO} }
@@ -38,8 +38,10 @@ export function procesa(panel, antes) {
     const t = nueve(k.telefono); if (t) { n.telefono = k.telefono.replace(/^(\+|00)?34[\s.-]*(?=[6-9])/, ''); n.telefonoInternacional = `+34${t}`; } else di('el teléfono está mal escrito; se deja el de antes');
     const w = nueve(k.whatsapp); if (k.whatsapp && !w) di('el WhatsApp está mal escrito; no sale'); n.whatsapp = w ? `34${w}` : ''; n.email = k.email ?? '';
     if (k.calle) n.direccion.calle = k.calle; if (/^\d{5}$/.test(k.codigoPostal)) n.direccion.codigoPostal = k.codigoPostal; if (k.marcas?.length) n.marcas = k.marcas;
-    n.redes = { instagram: k.instagram ?? '', facebook: k.facebook ?? '' }; for (const c of ['titular', 'cif', 'domicilio', 'registro']) if (k[c]) n.legal[c] = k[c];
+    for (const c of ['titular', 'cif', 'domicilio', 'registro']) if (k[c]) n.legal[c] = k[c];
   }
+  const re = panel.redes; if (re) for (const { id, nombre } of REDES) { const u = enlaceRed(id, re[id]); if (u === null) di(`el ${nombre} no se entiende; no sale`); n.redes[id] = u ?? ''; }
+  const se = panel.secciones; if (se) for (const c of Object.keys(n.secciones)) n.secciones[c] = se[c] !== false;
   const tx = limpia(panel.textos); if (tx) for (const c of Object.keys(o.textos)) if (tx[c]?.es) o.textos[c] = dos(tx[c]);
   for (const s of o.servicios) {
     const p = limpia(panel.servicios?.find((x) => x._id === `servicio-${s.id}`)); if (!p) continue; const ss = p.sintomas?.filter((x) => x.es) ?? [];

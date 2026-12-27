@@ -9,21 +9,31 @@ const YO = { id: 'demo', name: 'Motos Cuadrado', email: 'demo@example.com', prof
 // Buscar por texto es cosa de los servidores de Sanity: aquí basta con mirar si el documento contiene lo escrito.
 const sinBuscador = (q) => q.replaceAll('([@, _id] match text::query($__query) || _id in string::split($__rawQuery, "/") || references($__rawQuery))', '($__rawQuery == "" || coalesce(nombre.es, nombre, _type) match ($__rawQuery + "*") || coalesce(moto, "") match ($__rawQuery + "*") || coalesce(telefono, "") match ($__rawQuery + "*"))').replaceAll('match text::query($__query)', 'match ($__rawQuery + "*")');
 const consulta = async (q0, params = {}, p) => { const q = sinBuscador(q0); let d = [...docs.values()]; if (p && p !== 'raw' && p !== 'published') { const b = new Set(d.filter((x) => x._id.startsWith('drafts.')).map((x) => x._id.slice(7))); d = d.filter((x) => !b.has(x._id)).map((x) => (x._id.startsWith('drafts.') ? { ...x, _id: x._id.slice(7), _originalId: x._id } : { ...x, _originalId: x._id })); } else if (p === 'published') d = d.filter((x) => !x._id.startsWith('drafts.')); return (await evaluate(parse(q, { params }), { dataset: d, params })).get(); };
-async function muta(lista, tx = rev()) {
-  const fuera = [];
-  for (const m of lista) {
-    const [op, x] = Object.entries(m)[0]; let ids = [x.id ?? x._id];
-    if (x.query) ids = (await consulta(x.query, x.params)).map((d) => d._id ?? d);
-    for (const id of ids) {
-      if ((op === 'createIfNotExists' && docs.has(id)) || (op === 'delete' && !docs.has(id))) continue; if (op === 'create' && docs.has(id)) throw Object.assign(new Error('ya existe'), { status: 409 }); if (op === 'patch' && !docs.has(id)) throw Object.assign(new Error('no existe'), { status: 404 });
-      const antes = docs.get(id) ?? null, { query, params, ...y } = x, mm = [{ [op]: op === 'patch' || op === 'delete' ? { ...y, id } : { ...y, _id: id } }]; const t = ahora();
-      let d = new Mutation({ mutations: mm, timestamp: t, transactionId: tx }).apply(antes);
-      if (d) { d = { ...d, _createdAt: antes?._createdAt ?? t, _updatedAt: t, _rev: tx }; docs.set(id, d); } else docs.delete(id);
-      fuera.push({ id, operation: !antes ? 'create' : d ? 'update' : 'delete' });
-      const ev = { eventId: `${tx}#${id}`, documentId: id, transactionId: tx, transition: !antes ? 'appear' : d ? 'update' : 'disappear', identity: 'demo', mutations: mm, previousRev: antes?._rev, resultRev: d ? tx : undefined, result: d ?? undefined, previous: antes, effects: { apply: [0, d ?? null], revert: [0, antes] }, timestamp: t, visibility: 'query', transactionTotalEvents: 1, transactionCurrentEvent: 1 };
-      for (const o of oyen) { let toca = true; try { const v = await (await evaluate(o.arbol, { dataset: [d ?? antes], params: o.params })).get(); toca = Array.isArray(v) ? v.length > 0 : !!v; } catch { /* filtro que groq-js no entiende: se avisa igual */ } if (toca) o.res.write(`event: mutation\nid: ${ev.eventId}\ndata: ${JSON.stringify({ type: 'mutation', ...ev })}\n\n`); }
+// Un envío puede traer varios cambios del mismo documento: como Sanity, se aplican todos o ninguno y se avisa una sola vez por documento. Van en cola, para que los avisos salgan en orden.
+let cola = Promise.resolve();
+const muta = (lista, tx = rev()) => { const v = cola.then(() => aplica(lista, tx)); cola = v.catch(() => {}); return v; };
+async function aplica(lista, tx) {
+  const copia = new Map(docs), tocados = new Map(), t = ahora();
+  try {
+    for (const m of lista.flatMap((x) => (typeof x === 'function' ? [x] : [() => [x]]))) for (const n of m()) {
+      const [op, x] = Object.entries(n)[0]; let ids = [x.id ?? x._id];
+      if (x.query) ids = (await consulta(x.query, x.params)).map((d) => d._id ?? d);
+      for (const id of ids) {
+        if ((op === 'createIfNotExists' && docs.has(id)) || (op === 'delete' && !docs.has(id))) continue; if (op === 'create' && docs.has(id)) throw Object.assign(new Error('ya existe'), { status: 409 }); if (op === 'patch' && !docs.has(id)) throw Object.assign(new Error('no existe'), { status: 404 });
+        const antes = docs.get(id) ?? null, { query, params, ...y } = x, mm = [{ [op]: op === 'patch' || op === 'delete' ? { ...y, id } : { ...y, _id: id } }];
+        const d = new Mutation({ mutations: mm, timestamp: t, transactionId: tx }).apply(antes);
+        if (d) docs.set(id, { ...d, _createdAt: antes?._createdAt ?? t, _updatedAt: t, _rev: tx }); else docs.delete(id);
+        const y0 = tocados.get(id) ?? { antes, mm: [] }; y0.mm.push(...mm); tocados.set(id, y0);
+      }
     }
-  } return { transactionId: tx, results: fuera };
+  } catch (e) { docs.clear(); for (const [k, d] of copia) docs.set(k, d); throw e; }
+  const fuera = []; let n = 0;
+  for (const [id, { antes, mm }] of tocados) {
+    const d = docs.get(id) ?? null; fuera.push({ id, operation: !antes ? 'create' : d ? 'update' : 'delete' });
+    const ev = { eventId: `${tx}#${id}`, documentId: id, transactionId: tx, transition: !antes ? 'appear' : d ? 'update' : 'disappear', identity: 'demo', mutations: mm, previousRev: antes?._rev, resultRev: d ? tx : undefined, result: d ?? undefined, previous: antes, effects: { apply: [0, d], revert: [0, antes] }, timestamp: t, visibility: 'query', transactionTotalEvents: tocados.size, transactionCurrentEvent: ++n };
+    for (const o of oyen) { let toca = true; try { const v = await (await evaluate(o.arbol, { dataset: [d ?? antes], params: o.params })).get(); toca = Array.isArray(v) ? v.length > 0 : !!v; } catch { /* filtro que groq-js no entiende: se avisa igual */ } if (toca) o.res.write(`event: mutation\nid: ${ev.eventId}\ndata: ${JSON.stringify({ type: 'mutation', ...ev })}\n\n`); }
+  }
+  return { transactionId: tx, results: fuera };
 }
 const ACC = { // las acciones del botón Publicar
   'sanity.action.document.publish': (a) => { const { _id, _rev, ...d } = docs.get(a.draftId); return [{ createOrReplace: { ...d, _id: a.publishedId } }, { delete: { id: a.draftId } }]; },
@@ -43,7 +53,7 @@ http.createServer(async (req, res) => {
     if (r.startsWith('/data/query/')) { const b = req.method === 'POST' ? cuerpo() : { query: q.get('query'), params: pq(q) }; const t = Date.now(), result = await consulta(b.query, b.params, q.get('perspective')); return da({ query: b.query, result, ms: Date.now() - t, syncTags: [] }); }
     if (r.startsWith('/data/doc/')) return da({ documents: id.split(',').map((x) => docs.get(x)).filter(Boolean), omitted: id.split(',').filter((x) => !docs.has(x)).map((x) => ({ id: x, reason: 'existence' })) });
     if (r.startsWith('/data/mutate/')) { const b = cuerpo(); return da(await muta(b.mutations, b.transactionId)); }
-    if (r.startsWith('/data/actions/')) { const b = cuerpo(), l = (Array.isArray(b.actions) ? b.actions : [b.actions]).flatMap((a) => { if (!ACC[a.actionType]) { console.log('acción sin hacer', a.actionType); return []; } return ACC[a.actionType](a); }); return da(await muta(l, b.transactionId)); }
+    if (r.startsWith('/data/actions/')) { const b = cuerpo(), l = (Array.isArray(b.actions) ? b.actions : [b.actions]).flatMap((a) => { if (!ACC[a.actionType]) { console.log('acción sin hacer', a.actionType); return []; } return () => ACC[a.actionType](a); }); return da(await muta(l, b.transactionId)); }
     if (r.startsWith('/data/listen/')) { res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' }); res.write(`event: welcome\ndata: ${JSON.stringify({ type: 'welcome', listenerName: rev() })}\n\n`); let arbol; const params = pq(q); try { arbol = parse(q.get('query'), { params }); } catch { arbol = parse('*'); } const y = { res, params, arbol }, late = setInterval(() => res.write(': \n\n'), 15000); oyen.add(y); return req.on('close', () => { clearInterval(late); oyen.delete(y); }); }
     if (r.startsWith('/assets/images/')) { const { default: sharp } = await import('sharp').catch(() => ({})); const m = sharp ? await sharp(crudo).metadata() : { width: 1600, height: 1200, format: 'jpg' }, h = rev() + rev(), ext = m.format === 'jpeg' ? 'jpg' : m.format, _id = `image-${h}-${m.width}x${m.height}-${ext}`, url = `http://localhost:3334/archivo/${h}.${ext}`; archivos.set(`/archivo/${h}.${ext}`, crudo); const d = { _id, _type: 'sanity.imageAsset', assetId: h, extension: ext, mimeType: `image/${m.format}`, size: crudo.length, originalFilename: q.get('filename'), url, path: `images/demo/production/${h}.${ext}`, metadata: { dimensions: { width: m.width, height: m.height, aspectRatio: m.width / m.height } } }; pon(d); return da({ document: docs.get(_id) }); }
     if (archivos.has(u.pathname)) { res.writeHead(200, { 'Content-Type': 'image/' + u.pathname.split('.').pop() }); return res.end(archivos.get(u.pathname)); }

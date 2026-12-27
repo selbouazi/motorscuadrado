@@ -2,21 +2,22 @@
 // Motos de ocasión del taller. Sin motos, la sección no existe.
 import Foto from './Foto.astro';
 import { type Lang } from '../lib/i18n';
+import { texto } from '../lib/negocio';
 import { euros } from '../lib/servicios';
 import { motos, rutaMoto, estadoTxt, datosMoto, carnesMoto } from '../lib/ocasion';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const es = lang === 'es', deEjemplo = motos.some((m) => m.ejemplo);
 const T = es
-  ? { h: 'Motos de ocasión', p: 'Pasan por nuestro taller antes de salir a la venta.', pe: 'Estas tres son de ejemplo. Las vuestras se suben desde el móvil, con foto y precio, en un par de minutos.', ej: 'Ejemplo', carne: 'Carné', pregunta: 'Preguntar precio' }
-  : { h: "Motos d'ocasió", p: 'Passen pel nostre taller abans de sortir a la venda.', pe: "Aquestes tres són d'exemple. Les vostres es pugen des del mòbil, amb foto i preu, en un parell de minuts.", ej: 'Exemple', carne: 'Carnet', pregunta: 'Preguntar preu' };
+  ? { h: 'Motos de ocasión', pe: 'Estas tres son de ejemplo. Las vuestras se suben desde el móvil, con foto y precio, en un par de minutos.', ej: 'Ejemplo', carne: 'Carné', pregunta: 'Preguntar precio' }
+  : { h: "Motos d'ocasió", pe: "Aquestes tres són d'exemple. Les vostres es pugen des del mòbil, amb foto i preu, en un parell de minuts.", ej: 'Exemple', carne: 'Carnet', pregunta: 'Preguntar preu' };
 ---
 {motos.length > 0 && (
   <section class="campo campo--acero ocas" id="ocasion" aria-labelledby="ocas-t">
     <div class="marco">
       <div class="ocas__cab">
         <h2 class="titulo" id="ocas-t">{T.h}</h2>
-        <p class="entradilla">{deEjemplo ? T.pe : T.p}</p>
+        <p class="entradilla">{deEjemplo ? T.pe : texto('ocasionTexto', lang)}</p>
       </div>
       <ul class="ocas__lista">
         {motos.map((m) => (

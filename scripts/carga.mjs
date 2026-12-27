@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
 export const DATOS = ['negocio', 'servicios', 'kymco', 'textos', 'ocasion', 'galeria'];
 export const leeDatos = () => Object.fromEntries(DATOS.map((n) => [n, JSON.parse(fs.readFileSync(`src/data/${n}.json`, 'utf8'))]));
-const LARGOS = new Set(['portadaFrase', 'tallerFrase', 'ventaFrase', 'citaTexto', 'garantiaTexto', 'packsTexto', 'cascoTexto', 'sitioTexto']);
+const LARGOS = new Set(['portadaFrase', 'tallerFrase', 'ventaFrase', 'citaTexto', 'garantiaTexto', 'packsTexto', 'cascoTexto', 'sitioTexto', 'piezasTexto', 'carnesTexto', 'averiasTexto', 'itvTexto', 'ocasionTexto']);
 const dos = (v, t = 'corto') => ({ _type: t, ...v }), sin = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null && !(typeof v === 'string' && v.includes('PENDIENTE'))));
 export function documentos({ negocio: n, servicios, kymco, textos }) {
   const v = n.valoracion;
@@ -14,7 +14,8 @@ export function documentos({ negocio: n, servicios, kymco, textos }) {
     sin({ _id: 'opiniones', _type: 'opiniones', media: v.media, ...Object.fromEntries([5, 4, 3, 2, 1].map((k) => [`e${k}`, v.reparto[k]])), consultado: v.consultado, opinionesUrl: n.opinionesUrl }),
     { _id: 'galeria', _type: 'galeria', fotos: [] },
     { _id: 'textos', _type: 'textos', ...Object.fromEntries(Object.entries(textos).map(([k, t]) => [k, dos(t, LARGOS.has(k) ? 'largo' : 'corto')])) },
-    sin({ _id: 'negocio', _type: 'negocio', telefono: n.telefono, whatsapp: n.whatsapp, email: n.email, calle: n.direccion.calle, codigoPostal: n.direccion.codigoPostal, marcas: n.marcas, instagram: n.redes.instagram, facebook: n.redes.facebook, titular: n.legal.titular, cif: n.legal.cif, domicilio: n.legal.domicilio, registro: n.legal.registro }),
+    { _id: 'redes', _type: 'redes', ...sin(n.redes) }, { _id: 'secciones', _type: 'secciones', ...n.secciones },
+    sin({ _id: 'negocio', _type: 'negocio', telefono: n.telefono, whatsapp: n.whatsapp, email: n.email, calle: n.direccion.calle, codigoPostal: n.direccion.codigoPostal, marcas: n.marcas, titular: n.legal.titular, cif: n.legal.cif, domicilio: n.legal.domicilio, registro: n.legal.registro }),
   ];
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

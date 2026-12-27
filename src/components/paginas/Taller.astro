@@ -6,7 +6,7 @@ import Icon from '../Icon.astro';
 import Img from '../Img.astro';
 import Itv from '../Itv.astro';
 import { ui, type Lang } from '../../lib/i18n';
-import { negocio, telHref, telUnido, texto } from '../../lib/negocio';
+import { negocio, telHref, telUnido, texto, sale } from '../../lib/negocio';
 import { visibles as servicios, euros } from '../../lib/servicios';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -16,14 +16,12 @@ const T = es
       title: 'Taller de motos en Cunit: averías y mantenimiento | Motos Cuadrado',
       desc: `Pinchazos, frenos, variador, cadena, batería, revisiones y averías de motor en Cunit. Marca lo que le notas a tu moto y pide cita, o llama al ${negocio.telefono}.`,
       h1: ['Taller', 'de motos', 'en Cunit'],
-      h2: '¿Qué le notas?', p: 'Marca todo lo que reconozcas. Al final de la página te espera la hoja de taller con lo que hayas marcado.',
       cita: 'Pide cita con la lista hecha', marcado: 'En tu hoja:', lleva: 'Pedir cita con esto',
     }
   : {
       title: 'Taller de motos a Cunit: avaries i manteniment | Motos Cuadrado',
       desc: `Punxades, frens, variador, cadena, bateria, revisions i avaries de motor a Cunit. Marca què li notes a la teva moto i demana cita, o truca al ${negocio.telefono}.`,
       h1: ['Taller', 'de motos', 'a Cunit'],
-      h2: 'Què li notes?', p: "Marca tot el que reconeguis. Al final de la pàgina t'espera el full de taller amb el que hagis marcat.",
       cita: 'Demana cita amb la llista feta', marcado: 'Al teu full:', lleva: 'Demanar cita amb això',
     };
 const orden = ['neumaticos', 'frenos', 'revision', 'variador', 'bateria', 'transmision', 'encendido', 'motor', 'suspension', 'luces', 'golpe', 'nose'];
@@ -51,8 +49,8 @@ const hayPrecio = lista.some((s) => s.precioDesde != null);
   <section class="campo averias" id="averias" aria-labelledby="averias-t">
     <div class="marco">
       <div class="averias__cab">
-        <h2 class="titulo" id="averias-t">{T.h2}</h2>
-        <p class="entradilla">{T.p}</p>
+        <h2 class="titulo" id="averias-t">{texto('averiasTitulo', lang)}</h2>
+        <p class="entradilla">{texto('averiasTexto', lang)}</p>
       </div>
       <div class="averias__plano">
         {lista.map((s) => (
@@ -80,7 +78,7 @@ const hayPrecio = lista.some((s) => s.precioDesde != null);
     </div>
   </section>
 
-  <Itv {lang} />
+  {sale('itv') && <Itv {lang} />}
   <Cita {lang} titulo={T.cita} />
 </Layout>
 <script>

@@ -79,6 +79,8 @@ export const CSS = `
 .ft { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .ft img, .ft i { width:100%; aspect-ratio:1; object-fit:cover; display:block; } .ft i { border:2px dashed var(--linea); display:grid; place-items:center; font:850 34px/1 var(--rotulo); color:var(--gris); }
 .cd--ama .ft i { border-color:var(--graf); color:var(--graf); } .ft i.sin { border-style:solid; font:600 15px/1.2 var(--texto); }
 .cd--rojo .ft i { border-color:var(--papel); color:var(--papel); }
+.rd { display:flex; flex-wrap:wrap; gap:8px; } .rd span { padding:7px 12px; background:var(--papel); color:var(--graf); font-weight:600; } .rd .no { background:transparent; color:var(--papel); box-shadow:inset 0 0 0 2px var(--linea); font-weight:400; }
+.sc { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; max-width:260px; } .sc i { aspect-ratio:1; background:var(--rojo); } .sc .no { background:transparent; box-shadow:inset 0 0 0 2px var(--linea); }
 .mw__error { background:var(--ama); padding:12px 24px; font-weight:600; }
 @container (min-width:60rem) { .mw__alto { grid-template-columns:repeat(2,minmax(0,1fr)); } .mw__cuad { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container (max-width:44rem) {

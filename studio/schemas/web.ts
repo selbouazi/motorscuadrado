@@ -1,4 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
+// @ts-ignore: módulo de la web, sin tipos
+import { REDES, enlaceRed } from '../../scripts/redes.mjs'
 import { DIAS, HORAS, enDos, fecha, foto, siHace, trasDe } from './piezas'
 
 const hora = (name: string, title: string, o: any = {}) => defineField({ name, title, type: 'string', options: { list: HORAS }, ...o })
@@ -46,11 +48,25 @@ export const opiniones = uno('opiniones', 'Opiniones de Google', 'Copia los núm
 export const galeria = uno('galeria', 'Fotos del taller', 'Salen en «Dónde estamos». Sin fotos, esa parte no aparece. Si sale gente, con su permiso.', [
   defineField({ name: 'fotos', title: 'Fotos', type: 'array', of: [defineArrayMember(foto() as any)], options: { layout: 'grid' }, validation: (r: any) => r.max(12) }),
 ])
+const SIEMPRE = 'Vacío: se queda el último que hubo.'
 export const textos = uno('textos', 'Textos', 'Las frases de la web, en castellano y catalán.', [
-  enDos('portadaFrase', 'Portada', { largo: true, max: 130 }), enDos('tallerFrase', 'Página del taller', { largo: true, max: 150 }), enDos('ventaFrase', 'Página de motos', { largo: true, max: 130 }),
+  enDos('portadaFrase', 'Portada: frase', { largo: true, max: 130 }), enDos('tallerFrase', 'Página del taller', { largo: true, max: 150 }), enDos('ventaFrase', 'Página de motos', { largo: true, max: 130 }),
+  enDos('trabajosTitulo', 'Trabajos: titular', { max: 50, opcional: true, description: SIEMPRE }), enDos('piezasTitulo', 'Pieza vieja y nueva: titular', { max: 50, opcional: true, description: SIEMPRE }), enDos('piezasTexto', 'Pieza vieja y nueva: texto', { largo: true, max: 130, opcional: true, description: SIEMPRE }),
+  enDos('carnesTitulo', 'KYMCO por carné: titular', { max: 50, opcional: true, description: SIEMPRE }), enDos('carnesTexto', 'KYMCO por carné: texto', { largo: true, max: 160, opcional: true, description: SIEMPRE }),
+  enDos('averiasTitulo', 'Lista de averías: titular', { max: 40, opcional: true, description: SIEMPRE }), enDos('averiasTexto', 'Lista de averías: texto', { largo: true, max: 160, opcional: true, description: SIEMPRE }),
+  enDos('itvTitulo', 'ITV: titular', { max: 50, opcional: true, description: SIEMPRE }), enDos('itvTexto', 'ITV: texto', { largo: true, max: 200, opcional: true, description: SIEMPRE }), enDos('ocasionTexto', 'Motos de ocasión: texto', { largo: true, max: 130, opcional: true, description: SIEMPRE }),
   enDos('citaTitulo', 'Cita: titular', { max: 50 }), enDos('citaTexto', 'Cita: texto', { largo: true, max: 160, description: 'Detrás va el teléfono, así que acaba en dos puntos.' }),
-  enDos('garantiaTexto', 'Garantía KYMCO', { largo: true, max: 220 }), enDos('packsTexto', 'Packs de mantenimiento', { largo: true, max: 240 }),
+  enDos('garantiaTitulo', 'Garantía KYMCO: titular', { max: 60, opcional: true, description: SIEMPRE }), enDos('garantiaTexto', 'Garantía KYMCO: texto', { largo: true, max: 220 }), enDos('packsTitulo', 'Packs de mantenimiento: titular', { max: 60, opcional: true, description: SIEMPRE }), enDos('packsTexto', 'Packs de mantenimiento: texto', { largo: true, max: 240 }),
   enDos('cascoTitulo', 'Cascos: titular', { max: 50 }), enDos('cascoTexto', 'Cascos: texto', { largo: true, max: 240 }), enDos('sitioTexto', 'Dónde estamos', { largo: true, max: 220 }),
+])
+export const redes = uno('redes', 'Redes', 'Salen al pie de todas las páginas. La que dejes vacía no sale.', REDES.map(({ id, nombre }: any) =>
+  defineField({ name: id, title: nombre, type: 'string', placeholder: id === 'facebook' ? 'Pega el enlace de la página' : '@vuestro_usuario', description: id === 'facebook' ? 'Pega el enlace de vuestra página.' : 'Escribe el @usuario o pega el enlace.', validation: (r: any) => r.custom((v: any) => (enlaceRed(id, v) === null ? `No parece una cuenta de ${nombre}. Pega el enlace de vuestro perfil.` : true)) })))
+
+const parte = (name: string, title: string, description: string) => defineField({ name, title, description, type: 'boolean', initialValue: true })
+export const secciones = uno('secciones', 'Qué sale en la web', 'Apaga lo que no queráis enseñar. No se borra nada: al encenderlo vuelve igual.', [
+  parte('trabajos', 'Trabajos con fotos', 'Portada: los cuadrados de neumáticos, frenos, revisión…'), parte('piezas', 'Pieza vieja y pieza nueva', 'Portada: la comparación que se arrastra.'),
+  parte('carnes', 'KYMCO por carné', 'Portada y Motos.'), parte('opiniones', 'Opiniones de Google', 'Portada.'), parte('ocasion', 'Motos de ocasión', 'Motos. Si no hay ninguna subida, tampoco sale.'),
+  parte('itv', 'Calculadora de la ITV', 'Taller.'), parte('garantia', 'Garantía y mantenimiento KYMCO', 'Motos.'), parte('cascos', 'Cascos y ropa', 'Motos.'),
 ])
 const nueve = (v?: string) => (!v || /^(\+?34)?\d{9}$/.test(v.replace(/[\s.-]/g, '')) ? true : 'Tiene que tener 9 cifras')
 export const negocio = uno('negocio', 'Teléfono, dirección y datos legales', 'Cambian en toda la web a la vez.', [
@@ -60,6 +76,5 @@ export const negocio = uno('negocio', 'Teléfono, dirección y datos legales', '
   defineField({ name: 'calle', title: 'Calle y número', type: 'string', validation: (r: any) => r.required() }),
   defineField({ name: 'codigoPostal', title: 'Código postal', type: 'string', validation: (r: any) => r.required().regex(/^\d{5}$/).error('Son 5 cifras') }),
   defineField({ name: 'marcas', title: 'Marcas de la placa', type: 'array', of: [defineArrayMember({ type: 'string' })], options: { layout: 'tags' }, validation: (r: any) => r.required().min(1) }),
-  defineField({ name: 'instagram', title: 'Instagram', type: 'url', validation: (r: any) => r.uri({ scheme: ['https'] }) }), defineField({ name: 'facebook', title: 'Facebook', type: 'url', validation: (r: any) => r.uri({ scheme: ['https'] }) }),
   defineField({ name: 'titular', title: 'Aviso legal: nombre o razón social', type: 'string' }), defineField({ name: 'cif', title: 'Aviso legal: NIF', type: 'string' }), defineField({ name: 'domicilio', title: 'Aviso legal: domicilio', type: 'string' }), defineField({ name: 'registro', title: 'Aviso legal: datos del registro', type: 'string', description: 'Solo si es una sociedad.' }),
 ])

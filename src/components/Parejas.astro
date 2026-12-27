@@ -2,13 +2,13 @@
 // La pieza vieja y la nueva, una al lado de la otra. Se arrastra la línea.
 import Img from './Img.astro';
 import { type Lang } from '../lib/i18n';
-import { negocio } from '../lib/negocio';
+import { negocio, texto } from '../lib/negocio';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const es = lang === 'es';
 const T = es
-  ? { h: 'Te enseñamos la pieza vieja y la nueva', p: 'Arrastra la línea y mira qué le hace el uso a cada una.', elige: 'Elige una pieza', vieja: 'Vieja', nueva: 'Nueva', compara: 'Cuánto se ve de la pieza vieja', op: 'Opinión de un cliente en Google' }
-  : { h: "T'ensenyem la peça vella i la nova", p: "Arrossega la línia i mira què li fa l'ús a cadascuna.", elige: 'Tria una peça', vieja: 'Vella', nueva: 'Nova', compara: 'Quant es veu de la peça vella', op: "Opinió d'un client a Google" };
+  ? { elige: 'Elige una pieza', vieja: 'Vieja', nueva: 'Nueva', compara: 'Cuánto se ve de la pieza vieja', op: 'Opinión de un cliente en Google' }
+  : { elige: 'Tria una peça', vieja: 'Vella', nueva: 'Nova', compara: 'Quant es veu de la peça vella', op: "Opinió d'un client a Google" };
 const pares = [
   { id: 'pastillas', n: es ? 'Pastillas' : 'Pastilles',
     v: es ? 'Apenas queda forro y la chapa está a punto de rozar el disco.' : 'Gairebé no queda folre i la xapa és a punt de fregar el disc.',
@@ -39,8 +39,8 @@ const pares = [
       <i class="par__linea" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></i>
     </div>
     <div class="parejas__txt">
-      <h2 class="titulo" id="parejas-t">{T.h}</h2>
-      <p class="entradilla">{T.p}</p>
+      <h2 class="titulo" id="parejas-t">{texto('piezasTitulo', lang)}</h2>
+      <p class="entradilla">{texto('piezasTexto', lang)}</p>
       <fieldset class="parejas__elige">
         <legend class="oculto">{T.elige}</legend>
         {pares.map((q, i) => <label><input type="radio" name="pareja" value={q.id} checked={i === 0} /><span>{q.n}</span></label>)}

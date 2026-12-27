@@ -55,6 +55,9 @@
   "_aviso_ayuda": "Una frase en lo más alto de la web. 'desde' y 'hasta' son opcionales.",
   "aviso": { "activo": false, "texto": { "es": "", "ca": "" }, "desde": "", "hasta": "" },
 
+  "_secciones_ayuda": "Qué partes salen en la web. false = no sale.",
+  "secciones": { "trabajos": true, "piezas": true, "carnes": true, "opiniones": true, "ocasion": true, "itv": true, "garantia": true, "cascos": true },
+
   "_citasEnPanel_ayuda": "true = las citas entran en el panel de Sanity y funciona 'Mi moto'. Necesita el servidor de Cloudflare con su clave (studio/LEEME.md).",
   "citasEnPanel": false,
 
@@ -77,6 +80,8 @@
 
   "redes": {
     "instagram": "",
-    "facebook": ""
+    "facebook": "",
+    "tiktok": "",
+    "youtube": ""
   }
 }

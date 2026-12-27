@@ -11,7 +11,7 @@ import Opiniones from '../Opiniones.astro';
 import Cita from '../Cita.astro';
 import Donde from '../Donde.astro';
 import { ui, type Lang } from '../../lib/i18n';
-import { negocio, telHref, telUnido, texto } from '../../lib/negocio';
+import { negocio, telHref, telUnido, texto, sale } from '../../lib/negocio';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const es = lang === 'es', t = ui[lang], v = negocio.valoracion;
@@ -48,10 +48,10 @@ const T = es
       <div class="cuadro"><Mesa {lang} /></div>
     </div>
   </section>
-  <Mosaico {lang} />
-  <Parejas {lang} />
-  <Kymco {lang} />
-  <Opiniones {lang} />
+  {sale('trabajos') && <Mosaico {lang} />}
+  {sale('piezas') && <Parejas {lang} />}
+  {sale('carnes') && <Kymco {lang} />}
+  {sale('opiniones') && <Opiniones {lang} />}
   <Cita {lang} />
   <Donde {lang} />
 </Layout>

@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 import Bloque from '../components/Bloque.astro';
 import { routes, ui, type Lang, type RouteKey } from '../lib/i18n';
-import { negocio, telHref, telUnido, whatsappHref, citaHref, direccionLinea, horarioResumen, estadoConfig, jsonLd } from '../lib/negocio';
+import { negocio, telHref, telUnido, whatsappHref, citaHref, direccionLinea, horarioResumen, estadoConfig, jsonLd, redes } from '../lib/negocio';
 
 interface Props {
   lang: Lang;
@@ -110,11 +110,10 @@ const oculta = noindex || !negocio.publicado;
               <li><a href={routes.avisoLegal[lang]}>{t.legal.avisoLegal}</a></li>
               <li><a href={routes.privacidad[lang]}>{t.legal.privacidad}</a></li>
               <li><a href={routes.cookies[lang]}>{t.legal.cookies}</a></li>
-              {negocio.redes.instagram && <li><a href={negocio.redes.instagram} rel="noopener">Instagram</a></li>}
-              {negocio.redes.facebook && <li><a href={negocio.redes.facebook} rel="noopener">Facebook</a></li>}
             </ul>
           </nav>
         </div>
+        {redes.length > 0 && <ul class="pie__redes" aria-label={lang === 'es' ? 'Redes' : 'Xarxes'}>{redes.map((r) => <li><a class="boton boton--hueco" href={r.url} rel="noopener">{r.nombre}</a></li>)}</ul>}
         <p class="pie__nota">
           {!negocio.publicado && <Fragment>{t.propuesta}{' '}<a href={routes.propuesta[lang]}>{t.propuestaLink}</a>.{' '}</Fragment>}{t.marcas}
         </p>
@@ -255,6 +254,7 @@ const oculta = noindex || !negocio.publicado;
   .pie__horario dd { color: var(--suave); font-variant-numeric: tabular-nums; }
   .pie__legal { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
   .pie__legal a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .pie__redes { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
   .pie__nota { margin-top: var(--space-7); max-width: 60ch; font-size: var(--t-s); color: var(--suave); }
   @media (min-width: 60rem) {
     .pie__datos { grid-template-columns: 1fr 1.25fr auto; }

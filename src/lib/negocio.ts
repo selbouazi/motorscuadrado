@@ -1,5 +1,6 @@
 import data from '../data/negocio.json';
 import textosPanel from '../data/textos.json';
+import { REDES } from '../../scripts/redes.mjs';
 import { routes, ui, type Lang, type RouteKey } from './i18n';
 
 export const negocio = data;
@@ -13,7 +14,19 @@ export const horario = diasClave.map((d) => (data.horario as Record<string, stri
 export const telHref = `tel:${data.telefonoInternacional}`;
 export const telUnido = data.telefono.replace(/ /g, '\u00a0');
 export const direccionLinea = `${data.direccion.calle}, ${data.direccion.codigoPostal} ${data.direccion.localidad} (${data.direccion.provincia})`;
-export const comoLlegarUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Motos Cuadrado, Avinguda de Barcelona, Cunit')}`;
+const DE_SIEMPRE = 'Avinguda de Barcelona, 187-193', mudado = data.direccion.calle !== DE_SIEMPRE;
+export const comoLlegarUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mudado ? direccionLinea : 'Motos Cuadrado, Avinguda de Barcelona, Cunit')}`;
+/** Con la dirección de siempre, el punto exacto; si la cambian en el panel, la busca Google. */
+export const mapaUrl = (lang: Lang) => `https://maps.google.com/maps?q=${mudado ? encodeURIComponent(direccionLinea) : `${data.coordenadas.lat},${data.coordenadas.lng}`}&z=17&hl=${lang}&output=embed`;
+/** La calle en renglones para el rótulo grande: «Avinguda de / Barcelona / 187-193». */
+export const calleRotulo = (() => {
+  const [via, ...num] = data.direccion.calle.split(',').map((x) => x.trim()), p = via.split(/\s+/), corte = p.length > 2 ? Math.ceil(p.length / 2) : 1;
+  return [p.slice(0, corte).join(' '), p.slice(corte).join(' '), num.join(', ')].filter(Boolean);
+})();
+
+/** Las partes de la web que el taller puede quitar desde el panel. */
+export const sale = (s: keyof typeof data.secciones) => data.secciones[s] !== false;
+export const redes = REDES.map(({ id, nombre }) => ({ nombre, url: (data.redes as Record<string, string>)[id] })).filter((r) => r.url);
 
 export function whatsappHref(lang: Lang, texto?: string): string | null {
   if (!data.whatsapp) return null;
@@ -77,7 +90,7 @@ export function jsonLd(site: string, lang: Lang) {
   const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const spec = horario.flatMap((tramos, i) => tramos.map(([opens, closes]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: dayNames[i], opens, closes })));
   const especiales = (data.cierres as Cierre[]).map((c) => ({ '@type': 'OpeningHoursSpecification', validFrom: c.desde, validThrough: c.hasta ?? c.desde, opens: '00:00', closes: '00:00' }));
-  const sameAs = [data.googleMapsUrl, data.redes.instagram, data.redes.facebook].filter(Boolean);
+  const sameAs = [data.googleMapsUrl, ...redes.map((r) => r.url)].filter(Boolean);
   return {
     '@context': 'https://schema.org',
     '@type': ['MotorcycleRepair', 'MotorcycleDealer'],
@@ -97,7 +110,7 @@ export function jsonLd(site: string, lang: Lang) {
       addressRegion: data.direccion.provincia,
       addressCountry: data.direccion.pais,
     },
-    geo: { '@type': 'GeoCoordinates', latitude: data.coordenadas.lat, longitude: data.coordenadas.lng },
+    ...(mudado ? {} : { geo: { '@type': 'GeoCoordinates', latitude: data.coordenadas.lat, longitude: data.coordenadas.lng } }),
     hasMap: data.googleMapsUrl,
     areaServed: ['Cunit', 'Segur de Calafell', 'Cubelles', 'Calafell'],
     amenityFeature: { '@type': 'LocationFeatureSpecification', name: lang === 'es' ? 'Entrada accesible en silla de ruedas' : 'Entrada accessible amb cadira de rodes', value: true },

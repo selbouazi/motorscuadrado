@@ -22,9 +22,12 @@ El cliente ve el paso, el mensaje y el presupuesto en `/mi-moto/` con su código
 | Una pieza (Trabajos y precios) | Qué hacéis, síntomas, precio desde, plazo; esconder los que no hacéis |
 | Gama KYMCO | Modelos, precio desde, esconder o añadir |
 | Opiniones de Google | Nota, cuántas de cada estrella y el enlace para pedir más |
-| Fotos del taller, Textos, Teléfono y datos legales | Lo que dice su nombre |
+| Titulares y frases | Los textos de cada parte, en castellano y catalán |
+| Redes | Instagram, Facebook, TikTok y YouTube: el @usuario o el enlace |
+| Qué sale en la web | Quitar o poner partes enteras: ITV, opiniones, KYMCO por carné… |
+| Fotos del taller, Teléfono, dirección y datos legales | Lo que dice su nombre. Al cambiar la dirección cambian también el rótulo y el mapa |
 
-No está en el panel: el diseño, las piezas 3D y las páginas legales (salvo los datos del titular).
+No está en el panel: el diseño, los titulares grandes de arriba de cada página (van encajados letra a letra), las piezas 3D y las páginas legales (salvo los datos del titular).
 
 ## Enseñarlo sin cuenta
 

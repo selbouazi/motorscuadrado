@@ -38,5 +38,53 @@
   "sitioTexto": {
     "es": "Estamos en la C-31, la carretera que cruza Cunit entre Cubelles y Segur de Calafell. La entrada es accesible en silla de ruedas.",
     "ca": "Som a la C-31, la carretera que travessa Cunit entre Cubelles i Segur de Calafell. L'entrada és accessible amb cadira de rodes."
+  },
+  "trabajosTitulo": {
+    "es": "Del pinchazo a la moto nueva",
+    "ca": "De la punxada a la moto nova"
+  },
+  "piezasTitulo": {
+    "es": "Te enseñamos la pieza vieja y la nueva",
+    "ca": "T'ensenyem la peça vella i la nova"
+  },
+  "piezasTexto": {
+    "es": "Arrastra la línea y mira qué le hace el uso a cada una.",
+    "ca": "Arrossega la línia i mira què li fa l'ús a cadascuna."
+  },
+  "carnesTitulo": {
+    "es": "¿Qué KYMCO puedes llevar con tu carné?",
+    "ca": "Quina KYMCO pots portar amb el teu carnet?"
+  },
+  "carnesTexto": {
+    "es": "Elige tu carné y se encienden las que puedes conducir. El área de cada cuadrado es su cilindrada.",
+    "ca": "Tria el teu carnet i s'encenen les que pots conduir. L'àrea de cada quadrat és la seva cilindrada."
+  },
+  "averiasTitulo": {
+    "es": "¿Qué le notas?",
+    "ca": "Què li notes?"
+  },
+  "averiasTexto": {
+    "es": "Marca todo lo que reconozcas. Al final de la página te espera la hoja de taller con lo que hayas marcado.",
+    "ca": "Marca tot el que reconeguis. Al final de la pàgina t'espera el full de taller amb el que hagis marcat."
+  },
+  "itvTitulo": {
+    "es": "¿Cuándo le toca la ITV a tu moto?",
+    "ca": "Quan li toca la ITV a la teva moto?"
+  },
+  "itvTexto": {
+    "es": "Pon la fecha de matriculación, o la de la última ITV si ya la ha pasado. Es un cálculo orientativo: manda la fecha de tu ficha técnica.",
+    "ca": "Posa la data de matriculació, o la de l'última ITV si ja l'ha passada. És un càlcul orientatiu: mana la data de la teva fitxa tècnica."
+  },
+  "ocasionTexto": {
+    "es": "Pasan por nuestro taller antes de salir a la venta.",
+    "ca": "Passen pel nostre taller abans de sortir a la venda."
+  },
+  "garantiaTitulo": {
+    "es": "Tres años de garantía oficial y dos más si quieres",
+    "ca": "Tres anys de garantia oficial i dos més si vols"
+  },
+  "packsTitulo": {
+    "es": "El mantenimiento, en un pack desde el primer día",
+    "ca": "El manteniment, en un pack des del primer dia"
   }
 }

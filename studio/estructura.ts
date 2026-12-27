@@ -5,12 +5,14 @@ import { CogIcon } from '@sanity/icons/Cog'
 import { DocumentsIcon } from '@sanity/icons/Documents'
 import { ImagesIcon } from '@sanity/icons/Images'
 import { RocketIcon } from '@sanity/icons/Rocket'
+import { ShareIcon } from '@sanity/icons/Share'
+import { EyeOpenIcon } from '@sanity/icons/EyeOpen'
 import { StarIcon } from '@sanity/icons/Star'
 import { TagIcon } from '@sanity/icons/Tag'
 import { TextIcon } from '@sanity/icons/Text'
 import { WrenchIcon } from '@sanity/icons/Wrench'
 
-export const UNICOS = ['horario', 'aviso', 'opiniones', 'galeria', 'textos', 'negocio'] as const
+export const UNICOS = ['horario', 'aviso', 'opiniones', 'galeria', 'textos', 'redes', 'secciones', 'negocio'] as const
 
 /** El menú, por orden de uso: lo que más se cambia, arriba. */
 export const estructura: StructureResolver = (S) => {
@@ -27,6 +29,8 @@ export const estructura: StructureResolver = (S) => {
     fijo('opiniones', 'Opiniones de Google', StarIcon),
     fijo('galeria', 'Fotos del taller', ImagesIcon),
     fijo('textos', 'Textos', TextIcon),
+    fijo('redes', 'Redes', ShareIcon),
+    fijo('secciones', 'Qué sale en la web', EyeOpenIcon),
     fijo('negocio', 'Teléfono, dirección y datos legales', CogIcon),
     S.divider(),
     fichas('en-curso', 'Fichas en curso', '!(estado in ["entregada", "cancelada"])'),

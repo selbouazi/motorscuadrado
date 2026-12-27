@@ -1,26 +1,25 @@
 ---
 // ¿Cuándo le toca la ITV? Motos: a los 4 años y luego cada 2. Ciclomotores: a los 3 y luego cada 2 (RD 920/2017, administracion.gob.es).
 import type { Lang } from '../lib/i18n';
+import { negocio, texto } from '../lib/negocio';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const es = lang === 'es';
 const T = es
   ? {
-      h: '¿Cuándo le toca la ITV a tu moto?', p: 'Pon la fecha de matriculación, o la de la última ITV si ya la ha pasado. Es un cálculo orientativo: manda la fecha de tu ficha técnica.',
       tipo: 'Qué moto es', moto: 'Moto', ciclo: 'Ciclomotor de 50', mat: 'Primera matriculación', ult: 'Última ITV, si ya ha pasado alguna', calcula: 'Calcular', cal: 'Añadir al calendario', rev: 'Revisarla antes',
-      le: 'Le toca antes del', pas: 'Le tocaba antes del', falta: 'Falta', faltan: 'Faltan', dia: 'día', dias: 'días', mes: 'mes', meses: 'meses', cad: 'Si no la has pasado, está caducada. Si la has pasado, pon la fecha de la última.', mal: 'Pon una fecha que ya haya pasado.', evento: 'ITV de la moto', nota: 'Revisión antes de la ITV.', desc: 'Cita para revisarla antes: Motos Cuadrado, 977 67 48 54',
+      le: 'Le toca antes del', pas: 'Le tocaba antes del', falta: 'Falta', faltan: 'Faltan', dia: 'día', dias: 'días', mes: 'mes', meses: 'meses', cad: 'Si no la has pasado, está caducada. Si la has pasado, pon la fecha de la última.', mal: 'Pon una fecha que ya haya pasado.', evento: 'ITV de la moto', nota: 'Revisión antes de la ITV.', desc: `Cita para revisarla antes: ${negocio.nombre}, ${negocio.telefono}`,
     }
   : {
-      h: 'Quan li toca la ITV a la teva moto?', p: "Posa la data de matriculació, o la de l'última ITV si ja l'ha passada. És un càlcul orientatiu: mana la data de la teva fitxa tècnica.",
       tipo: 'Quina moto és', moto: 'Moto', ciclo: 'Ciclomotor de 50', mat: 'Primera matriculació', ult: "Última ITV, si ja n'ha passat alguna", calcula: 'Calcular', cal: 'Afegir al calendari', rev: 'Revisar-la abans',
-      le: "Li toca abans del", pas: 'Li tocava abans del', falta: 'Falta', faltan: 'Falten', dia: 'dia', dias: 'dies', mes: 'mes', meses: 'mesos', cad: "Si no l'has passada, està caducada. Si l'has passada, posa la data de l'última.", mal: 'Posa una data que ja hagi passat.', evento: 'ITV de la moto', nota: 'Revisió abans de la ITV.', desc: 'Cita per revisar-la abans: Motos Cuadrado, 977 67 48 54',
+      le: "Li toca abans del", pas: 'Li tocava abans del', falta: 'Falta', faltan: 'Falten', dia: 'dia', dias: 'dies', mes: 'mes', meses: 'mesos', cad: "Si no l'has passada, està caducada. Si l'has passada, posa la data de l'última.", mal: 'Posa una data que ja hagi passat.', evento: 'ITV de la moto', nota: 'Revisió abans de la ITV.', desc: `Cita per revisar-la abans: ${negocio.nombre}, ${negocio.telefono}`,
     };
 ---
 <section class="campo campo--amarillo itv" id="itv" aria-labelledby="itv-t" data-itv data-t={JSON.stringify(T)}>
   <div class="marco itv__fila">
     <div class="itv__txt">
-      <h2 class="titulo" id="itv-t">{T.h}</h2>
-      <p class="entradilla">{T.p}</p>
+      <h2 class="titulo" id="itv-t">{texto('itvTitulo', lang)}</h2>
+      <p class="entradilla">{texto('itvTexto', lang)}</p>
     </div>
     <form class="papel itv__hoja" novalidate>
       <fieldset class="itv__tipo"><legend class="oculto">{T.tipo}</legend>

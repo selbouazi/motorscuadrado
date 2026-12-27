@@ -7,7 +7,7 @@ import Kymco from '../Kymco.astro';
 import Ocasion from '../Ocasion.astro';
 import datosGama from '../../data/kymco.json';
 import { routes, ui, type Lang } from '../../lib/i18n';
-import { telHref, telUnido, texto } from '../../lib/negocio';
+import { telHref, telUnido, texto, sale } from '../../lib/negocio';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const es = lang === 'es', t = ui[lang];
@@ -20,8 +20,7 @@ const T = es
       h1: ['Motos', 'KYMCO', 'en Cunit'],
       ver: 'Ver la gama',
       tabla: 'Toda la gama, dato a dato', cols: ['Modelo', 'Cilindrada', 'Potencia', 'Peso', 'Asiento', 'Carné'], fuente: 'Con el carné B hacen falta más de tres años de antigüedad y solo vale en España. Datos de kymco.es, diciembre de 2026.',
-      gar: 'Tres años de garantía oficial y dos más si quieres',
-      gen: 'El mantenimiento, en un pack desde el primer día', precios: 'Condiciones y precio de kymco.es, diciembre de 2026.',
+      precios: 'Condiciones y precio de kymco.es, diciembre de 2026.',
       casA: 'Estantería roja con ocho cascos integrales de colores', casB: 'Preguntar por tallas',
       carnes: { am: 'AM', a1: 'A1', a2: 'A2', a: 'A', b: 'B', b21: 'B, desde 21 años', hom: 'Según homologación' } as Record<string, string>,
     }
@@ -31,8 +30,7 @@ const T = es
       h1: ['Motos', 'KYMCO', 'a Cunit'],
       ver: 'Veure la gamma',
       tabla: 'Tota la gamma, dada a dada', cols: ['Model', 'Cilindrada', 'Potència', 'Pes', 'Seient', 'Carnet'], fuente: "Amb el carnet B calen més de tres anys d'antiguitat i només val a Espanya. Dades de kymco.es, desembre de 2026.",
-      gar: 'Tres anys de garantia oficial i dos més si vols',
-      gen: 'El manteniment, en un pack des del primer dia', precios: 'Condicions i preu de kymco.es, desembre de 2026.',
+      precios: 'Condicions i preu de kymco.es, desembre de 2026.',
       casA: 'Prestatgeria vermella amb vuit cascos integrals de colors', casB: 'Preguntar per talles',
       carnes: { am: 'AM', a1: 'A1', a2: 'A2', a: 'A', b: 'B', b21: 'B, des de 21 anys', hom: 'Segons homologació' } as Record<string, string>,
     };
@@ -51,7 +49,7 @@ const carnes = (c: string[]) => {
           <p class="entradilla">{texto('ventaFrase', lang)}</p>
           <div class="botones">
             <a href={telHref} data-evento="llamada" class="boton"><Icon n="tel" />{t.llamarAl} {telUnido}</a>
-            <a href="#kymco" class="boton boton--hueco">{T.ver}</a>
+            <a href={sale('carnes') ? '#kymco' : '#gama'} class="boton boton--hueco">{T.ver}</a>
           </div>
         </div>
       </div>
@@ -59,10 +57,10 @@ const carnes = (c: string[]) => {
     </div>
   </section>
 
-  <Kymco {lang} />
-  <Ocasion {lang} />
+  {sale('carnes') && <Kymco {lang} />}
+  {sale('ocasion') && <Ocasion {lang} />}
 
-  <section class="campo campo--grafito tabla">
+  <section class="campo campo--grafito tabla" id="gama">
     <div class="marco">
       <h2 class="titulo" id="tabla-t">{T.tabla}</h2>
       <div class="tabla__caja" tabindex="0" role="region" aria-labelledby="tabla-t">
@@ -82,18 +80,18 @@ const carnes = (c: string[]) => {
     </div>
   </section>
 
-  <section class="campo campo--amarillo gar" aria-label="KYMCO Genius">
+  {sale('garantia') && <section class="campo campo--amarillo gar" aria-label="KYMCO Genius">
     <div class="marco gar__fila">
       <Bloque lineas={['3+2']} alto={0.5} class="gar__n" />
       <div class="gar__txt">
-        <div><h2 class="titulo titulo--m">{T.gar}</h2><p>{texto('garantiaTexto', lang)}</p></div>
-        <div><h2 class="titulo titulo--m">{T.gen}</h2><p>{texto('packsTexto', lang)}</p></div>
+        <div><h2 class="titulo titulo--m">{texto('garantiaTitulo', lang)}</h2><p>{texto('garantiaTexto', lang)}</p></div>
+        <div><h2 class="titulo titulo--m">{texto('packsTitulo', lang)}</h2><p>{texto('packsTexto', lang)}</p></div>
         <p class="gar__nota">{T.precios}</p>
       </div>
     </div>
-  </section>
+  </section>}
 
-  <section class="campo equipa" id="equipamiento" aria-labelledby="equipa-t">
+  {sale('cascos') && <section class="campo equipa" id="equipamiento" aria-labelledby="equipa-t">
     <div class="marco">
       <Img n="estanteria" anchos={[1000, 1960]} sizes="(min-width: 95rem) 95rem, 96vw" prop={0.5005} alt={T.casA} />
       <div class="equipa__txt">
@@ -104,7 +102,7 @@ const carnes = (c: string[]) => {
         </div>
       </div>
     </div>
-  </section>
+  </section>}
 </Layout>
 
 <style>

@@ -2,6 +2,7 @@
 // Gama KYMCO: el área de cada cuadrado es su cilindrada. Al elegir carné se encienden las que puedes llevar.
 import gama from '../data/kymco.json';
 import { routes, type Lang } from '../lib/i18n';
+import { texto } from '../lib/negocio';
 import { euros } from '../lib/servicios';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,15 +10,11 @@ const es = lang === 'es';
 const num = (n: number) => n.toLocaleString(es ? 'es-ES' : 'ca-ES', { maximumFractionDigits: 1 });
 const T = es
   ? {
-      h: '¿Qué KYMCO puedes llevar con tu carné?',
-      p: 'Elige tu carné y se encienden las que puedes conducir. El área de cada cuadrado es su cilindrada.',
       carne: 'Tu carné', moto: 'Modelos', pregunta: 'Preguntar por esta', ficha: 'Ficha en kymco.es', texto: 'Quiero información sobre la KYMCO',
       asiento: 'asiento a', precio: 'desde', hom: 'Es un quad: el carné depende de cómo esté homologado. Pregúntanos.',
       si: 'Puedes llevarla con el carné que has elegido.', no: 'Con el carné que has elegido no puedes llevarla.',
     }
   : {
-      h: 'Quina KYMCO pots portar amb el teu carnet?',
-      p: "Tria el teu carnet i s'encenen les que pots conduir. L'àrea de cada quadrat és la seva cilindrada.",
       carne: 'El teu carnet', moto: 'Models', pregunta: 'Preguntar per aquesta', ficha: 'Fitxa a kymco.es', texto: 'Vull informació sobre la KYMCO',
       asiento: 'seient a', precio: 'des de', hom: "És un quad: el carnet depèn de com estigui homologat. Pregunta'ns.",
       si: 'La pots portar amb el carnet que has triat.', no: 'Amb el carnet que has triat no la pots portar.',
@@ -48,8 +45,8 @@ const inicial = datos['agility-s-125'] ? 'agility-s-125' : (ciento[0] ?? modelos
 <section class="campo gama" id="kymco" aria-labelledby="kymco-t" data-gama data-t={JSON.stringify({ hom: T.hom, si: T.si, no: T.no, texto: T.texto, ruta: routes.contacto[lang] })} data-modelos={JSON.stringify(datos)}>
   <div class="marco">
     <div class="gama__cab">
-      <h2 class="titulo" id="kymco-t">{T.h}</h2>
-      <p class="entradilla">{T.p}</p>
+      <h2 class="titulo" id="kymco-t">{texto('carnesTitulo', lang)}</h2>
+      <p class="entradilla">{texto('carnesTexto', lang)}</p>
     </div>
     <fieldset class="gama__carnes">
       <legend class="oculto">{T.carne}</legend>

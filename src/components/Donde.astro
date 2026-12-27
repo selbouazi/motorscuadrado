@@ -3,7 +3,7 @@
 import Bloque from './Bloque.astro';
 import Icon from './Icon.astro';
 import { ui, routes, type Lang } from '../lib/i18n';
-import { negocio, horario, horarioFilas, cierresProximos, comoLlegarUrl, diasAbierto, texto } from '../lib/negocio';
+import { negocio, horario, horarioFilas, cierresProximos, comoLlegarUrl, mapaUrl, calleRotulo, diasAbierto, texto } from '../lib/negocio';
 interface Props { lang: Lang; /** En la página de contacto el titular es el h1. */ portada?: boolean }
 const { lang, portada = false } = Astro.props;
 const H = portada ? 'h1' : 'h2';
@@ -16,9 +16,8 @@ const horas = Array.from({ length: 12 }, (_, i) => DE + i * 2).filter((x) => (x 
 const dias = diasAbierto(lang), enCunit = `${es ? 'En' : 'A'} Cunit, ${dias[0].toLowerCase()}${dias.slice(1)}`;
 const cierres = cierresProximos(lang).slice(0, 3);
 const T = es
-  ? { h: dias, h1: enCunit, ahora: 'Ahora', cierra: 'Cerramos también', calle: ['Avinguda de', 'Barcelona', negocio.direccion.calle.split(', ')[1]], mapa: 'Ver el mapa aquí', aviso: 'El mapa es de Google y puede instalar sus cookies.', mas: 'Política de cookies', a: 'Hacia Cubelles', b: 'Hacia Segur' }
-  : { h: dias, h1: enCunit, ahora: 'Ara', cierra: 'També tanquem', calle: ['Avinguda de', 'Barcelona', negocio.direccion.calle.split(', ')[1]], mapa: 'Veure el mapa aquí', aviso: 'El mapa és de Google i pot instal·lar les seves galetes.', mas: 'Política de galetes', a: 'Cap a Cubelles', b: 'Cap a Segur' };
-const { lat, lng } = negocio.coordenadas;
+  ? { h: dias, h1: enCunit, ahora: 'Ahora', cierra: 'Cerramos también', calle: calleRotulo, mapa: 'Ver el mapa aquí', aviso: 'El mapa es de Google y puede instalar sus cookies.', mas: 'Política de cookies', a: 'Hacia Cubelles', b: 'Hacia Segur' }
+  : { h: dias, h1: enCunit, ahora: 'Ara', cierra: 'També tanquem', calle: calleRotulo, mapa: 'Veure el mapa aquí', aviso: 'El mapa és de Google i pot instal·lar les seves galetes.', mas: 'Política de galetes', a: 'Cap a Cubelles', b: 'Cap a Segur' };
 ---
 <section class:list={['campo donde', portada && 'donde--portada']} id="donde" aria-labelledby="donde-t">
   <div class="marco donde__fila">
@@ -36,7 +35,7 @@ const { lat, lng } = negocio.coordenadas;
       <p>{texto('sitioTexto', lang)}</p>
       <div class="botones">
         <a href={comoLlegarUrl} data-evento="como-llegar" rel="noopener" class="boton"><Icon n="mapa" />{t.comoLlegar}</a>
-        <button type="button" class="boton boton--hueco" data-mapa data-src={`https://maps.google.com/maps?q=${lat},${lng}&z=17&hl=${lang}&output=embed`}>{T.mapa}</button>
+        <button type="button" class="boton boton--hueco" data-mapa data-src={mapaUrl(lang)}>{T.mapa}</button>
       </div>
       <p class="donde__aviso">{T.aviso} <a href={routes.cookies[lang]}>{T.mas}</a></p>
       <div class="donde__mapa" data-mapa-caja hidden></div>
