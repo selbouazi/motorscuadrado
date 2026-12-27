@@ -1,37 +1,25 @@
 # Panel de Motos Cuadrado
 
-Lo abre el taller desde el móvil o el ordenador, en español, y tiene los colores, las letras y las piezas de la web. Son dos pantallas: arriba en el ordenador, abajo en el móvil.
+Lo abre el taller desde el móvil o el ordenador, en español y con los colores de la web. Es una pantalla con seis cuadros: se toca uno, se cambia y se pulsa *Publicar*. En un minuto está en la web.
 
-**Taller**: las motos que están entrando y saliendo. Se guarda solo.
-
-| Columna | Qué se hace |
+| Cuadro | Qué se cambia |
 |---|---|
-| Por llamar | Llegan las citas pedidas en la web, con la avería y cuándo le va bien al cliente |
-| Con cita, En el taller, Para recoger, Entregadas | Se pasa la ficha con un botón o arrastrándola |
-| En cada ficha | Llamar, WhatsApp con el mensaje ya escrito (en castellano o catalán) y presupuesto |
-
-El cliente ve el paso, el mensaje y el presupuesto en `/mi-moto/` con su código y las 4 últimas cifras de su teléfono, y puede aceptar el presupuesto.
-
-**Mi web**: lo que sale en la página. Se toca una pieza de la mesa para cambiar ese trabajo y su precio, o un cuadro para lo demás. Los cuadros enseñan lo que hay ahora y ponen «Sin publicar» si queda algo a medias. Nada cambia hasta pulsar *Publicar*.
-
-| Dónde se toca | Qué se cambia |
-|---|---|
-| Motos de ocasión | Fotos, precio, kilómetros, estado. Cada una tiene su página |
-| Horario, festivos y vacaciones | Horas de cada día y cierres |
-| Aviso arriba de la web | Una frase con fecha de inicio y de fin |
-| Una pieza (Trabajos y precios) | Qué hacéis, síntomas, precio desde, plazo; esconder los que no hacéis |
-| Gama KYMCO | Modelos, precio desde, esconder o añadir |
-| Opiniones de Google | Nota, cuántas de cada estrella y el enlace para pedir más |
-| Titulares y frases | Los textos de cada parte, en castellano y catalán |
+| Horario y vacaciones | Una fila por día y los días que se cierra |
+| Aviso | Una frase arriba de la web, con fecha de inicio y de fin |
+| Motos de ocasión | Fotos, precio, año, kilómetros, estado y descripción |
 | Redes | Instagram, Facebook, TikTok y YouTube: el @usuario o el enlace |
-| Qué sale en la web | Quitar o poner partes enteras: ITV, opiniones, KYMCO por carné… |
-| Fotos del taller, Teléfono, dirección y datos legales | Lo que dice su nombre. Al cambiar la dirección cambian también el rótulo y el mapa |
+| Fotos del taller | Hasta 12 |
+| Teléfono y dirección | También WhatsApp y correo. El rótulo de la calle y el mapa cambian solos |
 
-No está en el panel: el diseño, los titulares grandes de arriba de cada página (van encajados letra a letra), las piezas 3D y las páginas legales (salvo los datos del titular).
+**Lo demás no está a propósito**, para que sea fácil y nadie rompa el diseño. Los textos, los trabajos y sus precios, la gama KYMCO, las opiniones, las marcas, los datos legales y qué partes salen se cambian en `src/data/` y se suben a GitHub. En Sanity quedan documentos viejos de esas partes (`textos`, `secciones`, `opiniones`, `servicio-…`, `modelo-…`): la web ya no los lee.
+
+## El tablero del taller (apagado)
+
+Hay una segunda pantalla, «Taller», para llevar las motos que entran y salen: citas, fichas de clientes, WhatsApp ya escritos y presupuestos que se aceptan en `/mi-moto/`. Solo sale con `"citasEnPanel": true` en `src/data/negocio.json`, y necesita los pasos 6 a 8. Para verla en la demostración: `$env:SANITY_STUDIO_TALLER=1; npm run demo`.
 
 ## Enseñarlo sin cuenta
 
-En `studio/`, `npm run demo` y abrir http://localhost:3335. Es el panel de verdad con motos y clientes inventados. No usa internet ni guarda nada: al cerrarlo se olvida.
+En `studio/`, `npm run demo` y abrir http://localhost:3335. Es el panel de verdad con motos inventadas. No usa internet ni guarda nada: al cerrarlo se olvida.
 
 ## Privacidad
 
@@ -57,6 +45,6 @@ Los pasos 1 a 5 están hechos el 26/12/2026: proyecto «Motos Cuadrado», `yeh46
 
 ## Cómo funciona por dentro
 
-El aspecto está en `aspecto/`: `estilo.ts` (colores y letras, los de `src/styles/global.css`), `Marco.tsx` (barras) y `MiWeb.tsx` (la portada). La mesa sale de los mismos archivos que la web (`src/data/mesa.json` y `public/img/mesa/`). Si se cambia un color en la web, hay que cambiarlo también en `estilo.ts` y en el tema de `sanity.config.tsx`. Tras actualizar Sanity, mirar la demo: algunos retoques dependen de nombres internos suyos y podrían perderse, sin que el panel deje de funcionar.
+El aspecto está en `aspecto/`: `estilo.ts` (colores y letras, los de `src/styles/global.css`), `Marco.tsx` (barras), `MiWeb.tsx` (los cuadros) y `Dia.tsx` (cada fila del horario). Si se cambia un color en la web, hay que cambiarlo también en `estilo.ts` y en el tema de `sanity.config.tsx`. Tras actualizar Sanity, mirar la demo: algunos retoques dependen de nombres internos suyos y podrían perderse, sin que el panel deje de funcionar.
 
 Al compilar, `scripts/cms.mjs` lee lo publicado y escribe `src/data/*.json` y `public/img/cms/`. Si Sanity no responde o algo está mal rellenado, la web se queda con lo último bueno y lo dice. `worker/index.js` es lo único que se ejecuta en el servidor: guarda la cita, busca una moto por su código y apunta la respuesta al presupuesto. `npm run pruebas`, en la raíz, comprueba todo sin cuenta.

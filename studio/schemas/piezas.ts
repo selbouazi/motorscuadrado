@@ -4,7 +4,6 @@ import { defineField, defineType } from 'sanity'
 export const HORAS: string[] = []
 for (let m = 6 * 60; m < 24 * 60; m += 15) HORAS.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
 export const DIAS = [['lunes', 'Lunes'], ['martes', 'Martes'], ['miercoles', 'Miércoles'], ['jueves', 'Jueves'], ['viernes', 'Viernes'], ['sabado', 'Sábado'], ['domingo', 'Domingo']] as const
-export const CARNES = [{ value: 'am', title: 'AM' }, { value: 'a1', title: 'A1' }, { value: 'a2', title: 'A2' }, { value: 'a', title: 'A' }, { value: 'b', title: 'Coche (B)' }]
 
 export const trasDe = (inicio: string, hace: (p: any) => boolean = () => true) => (v: string | undefined, c: { parent?: unknown }) => {
   const p = c.parent as any; if (!hace(p)) return true
@@ -16,7 +15,7 @@ const dos = (name: string, title: string, type: 'string' | 'text') => defineType
   name, title, type: 'object', options: { columns: 2 },
   fields: [
     defineField({ name: 'es', title: 'Castellano', type, ...(type === 'text' ? { rows: 4 } : {}) } as any),
-    defineField({ name: 'ca', title: 'Catalán', type, ...(type === 'text' ? { rows: 4 } : {}) } as any),
+    defineField({ name: 'ca', title: 'Catalán (opcional)', type, ...(type === 'text' ? { rows: 4 } : {}) } as any),
   ],
   preview: { select: { title: 'es', subtitle: 'ca' } },
 })
@@ -27,7 +26,7 @@ export const largo = dos('largo', 'Texto largo en dos idiomas', 'text')
 export const enDos = (name: string, title: string, o: { description?: string; largo?: boolean; max?: number; opcional?: boolean; [k: string]: any } = {}) => {
   const { largo: l, max, opcional, description, ...resto } = o
   return defineField({
-    name, title, type: l ? 'largo' : 'corto', description: description ?? (l ? 'Si dejas el catalán vacío, en catalán sale el castellano.' : undefined), ...resto,
+    name, title, type: l ? 'largo' : 'corto', description, ...resto,
     validation: (r: any) => [
       r.custom((v: any) => (opcional || v?.es?.trim() ? true : 'Escribe al menos el texto en castellano')),
       ...(max ? [r.custom((v: any) => ([v?.es, v?.ca].some((t) => (t?.length ?? 0) > max) ? `Es largo: mejor por debajo de ${max} letras` : true)).warning()] : []),
@@ -36,7 +35,7 @@ export const enDos = (name: string, title: string, o: { description?: string; la
 }
 /** Foto con recorte. Avisa si es pequeña. */
 export const foto = (extra: any = {}) => ({
-  type: 'image', options: { hotspot: true, accept: 'image/*' }, fields: [enDos('alt', 'Qué se ve en la foto', { opcional: true, description: 'Para quien usa un lector de pantalla y para Google.' })],
+  type: 'image', options: { hotspot: true, accept: 'image/*' },
   validation: (r: any) => r.custom((v: any) => { const m = /-(\d+)x(\d+)-/.exec(v?.asset?._ref ?? ''); return m && Math.min(+m[1], +m[2]) < 700 ? 'Es pequeña y se verá borrosa. Prueba con la original del móvil.' : true }).warning(), ...extra,
 })
 export const fecha = (f?: string) => (f ? f.split('-').reverse().join('/') : '¿qué día?')

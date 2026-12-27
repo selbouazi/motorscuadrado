@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useClient } from 'sanity'
 import { IntentLink } from 'sanity/router'
 import proyecto from '../proyecto.json'
+import web from '../../src/data/negocio.json'
 import { ESTADOS, type Estado } from '../estados'
 import { codigoNuevo } from '../../worker/index.js'
 import { CSS } from './estilo'
@@ -11,8 +12,7 @@ const API = { apiVersion: '2025-02-19' }, DIA = 864e5
 const CAMPOS = '_id, estado, moto, nombre, telefono, matricula, averias, notas, franjas, codigo, idioma, origen, creada, movida, interno, presupuesto'
 // Entregadas y anuladas, solo las de la última semana; el resto está en «Fichas cerradas».
 const TODO = `{ "fichas": *[_type == "entrada" && _id in path("entrada.*") && (!(estado in ["entregada", "cancelada"]) || movida > $semana)] | order(movida asc){ ${CAMPOS} },
-  "mes": count(*[_type == "entrada" && _id in path("entrada.*") && estado == "entregada" && movida > $mes]), "viejas": count(*[_type == "entrada" && _id in path("entrada.*") && estado in ["entregada", "cancelada"] && movida < $ano]),
-  "opinionesUrl": *[_id == "opiniones"][0].opinionesUrl }`
+  "mes": count(*[_type == "entrada" && _id in path("entrada.*") && estado == "entregada" && movida > $mes]), "viejas": count(*[_type == "entrada" && _id in path("entrada.*") && estado in ["entregada", "cancelada"] && movida < $ano]) }`
 const COLS: { id: string; t: string; e: Estado[]; vacia: string }[] = [
   { id: 'nueva', t: 'Por llamar', e: ['nueva'], vacia: 'Nadie esperando llamada.' },
   { id: 'citada', t: 'Con cita', e: ['citada'], vacia: 'Ninguna cita cerrada.' },
@@ -26,7 +26,7 @@ const PRE: Record<string, [string, string]> = { borrador: ['', 'sin enviar'], pe
 
 export function Tablero() {
   const cliente = useClient(API)
-  const [d, setD] = useState<{ fichas: Ficha[]; mes: number; viejas: number; opinionesUrl?: string } | null>(null)
+  const [d, setD] = useState<{ fichas: Ficha[]; mes: number; viejas: number } | null>(null)
   const [error, setError] = useState(''), [ventana, setVentana] = useState<'nueva' | Ficha | null>(null), [sobre, setSobre] = useState('')
   const vez = useRef(0)
 
@@ -78,7 +78,7 @@ export function Tablero() {
               <h2>{c.t}<span>{suyas.length}</span></h2>
               {d && !suyas.length && <p className="mt__vacia">{c.vacia}</p>}
               {!d && !error && <p className="mt__vacia">Cargando…</p>}
-              {suyas.map((f) => <Tarjeta key={f._id} f={f} opinionesUrl={d?.opinionesUrl} mueve={mueve} presupuesta={() => setVentana(f)} />)}
+              {suyas.map((f) => <Tarjeta key={f._id} f={f} opinionesUrl={web.opinionesUrl} mueve={mueve} presupuesta={() => setVentana(f)} />)}
             </section>
           )
         })}
@@ -88,7 +88,7 @@ export function Tablero() {
         {!!d?.viejas && <button className="mt__b" type="button" onClick={limpia}>Borrar {d.viejas} fichas de hace más de un año</button>}
       </footer>
       {ventana && <Ventana cierra={() => setVentana(null)}>
-        {ventana === 'nueva' ? <Nueva cierra={() => setVentana(null)} guarda={(x) => hazlo(() => cliente.create(x))} /> : <Presupuesto f={ventana} opinionesUrl={d?.opinionesUrl} cierra={() => setVentana(null)} guarda={(x) => hazlo(() => cliente.patch(ventana._id).set({ presupuesto: x }).commit())} />}
+        {ventana === 'nueva' ? <Nueva cierra={() => setVentana(null)} guarda={(x) => hazlo(() => cliente.create(x))} /> : <Presupuesto f={ventana} opinionesUrl={web.opinionesUrl} cierra={() => setVentana(null)} guarda={(x) => hazlo(() => cliente.patch(ventana._id).set({ presupuesto: x }).commit())} />}
       </Ventana>}
     </div>
   )

@@ -11,6 +11,6 @@ export const fichas = () => [
   { estado: 'entregada', moto: 'Derbi Senda', nombre: 'Pau (ejemplo)', averias: ['Luces: No va el faro'], origen: 'mostrador', d: 3 },
 ].map(({ d, ...f }, i) => ({ _id: `entrada.ejemplo-${i}`, _type: 'entrada', idioma: 'es', telefono: `600 000 0${10 + i}`, codigo: `EJEM${'ABCDEFGH'[i]}${2 + i}`, creada: h(d + 1), movida: h(d), ...f }));
 export const motos = () => [
-  { nombre: 'Scooter 125 (ejemplo)', precio: 1950, ano: 2021, km: 12400, cc: 125, carnes: ['a1', 'a2', 'a', 'b'], estado: 'disponible', garantiaMeses: 12 },
-  { nombre: 'Naked 500 (ejemplo)', precio: 4600, ano: 2020, km: 18900, cc: 471, carnes: ['a2', 'a'], estado: 'reservada', garantiaMeses: 12 },
+  { nombre: 'Scooter 125 (ejemplo)', precio: 1950, ano: 2021, km: 12400, estado: 'disponible' },
+  { nombre: 'Naked 500 (ejemplo)', precio: 4600, ano: 2020, km: 18900, estado: 'reservada' },
 ].map((m, i) => ({ _id: `ejemplo${i}`, _type: 'ocasion', ...m }));

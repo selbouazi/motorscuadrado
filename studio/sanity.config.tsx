@@ -6,14 +6,15 @@ import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe'
 import proyecto from './proyecto.json'
 import { UNICOS, estructura } from './estructura'
 import { schemaTypes } from './schemas'
+import { TALLER } from './tablero/activo'
 import { Tablero } from './tablero/Tablero'
 import { Barra, Logo, Marco, Menu } from './aspecto/Marco'
 import { MiWeb } from './aspecto/MiWeb'
 
 const demo = !!process.env.SANITY_STUDIO_DEMO
-// Ni las pantallas fijas ni los trabajos se crean: ya están. Las fichas de motos solo nacen en el tablero o en la web,
+// Las pantallas fijas no se crean: ya están. Las fichas de motos solo nacen en el tablero o en la web,
 // que les ponen un identificador privado («entrada.…»); creadas de otra forma, sus datos serían públicos.
-const FIJOS = new Set<string>([...UNICOS, 'servicio']), SIN_NUEVO = new Set<string>([...FIJOS, 'entrada'])
+const FIJOS = new Set<string>(UNICOS), SIN_NUEVO = new Set<string>([...FIJOS, 'entrada'])
 const ACCIONES = new Set(['publish', 'discardChanges', 'restore'])
 
 // Los colores de la web (src/styles/global.css). El resto del aspecto está en aspecto/estilo.ts.
@@ -32,7 +33,7 @@ export default defineConfig({
   projectId: demo ? 'demo' : proyecto.projectId || 'falta-id',
   dataset: proyecto.dataset,
   ...(demo && { apiHost: 'http://localhost:3334' }),
-  tools: (t) => [{ name: 'taller', title: 'Taller', icon: WrenchIcon, component: Tablero }, { name: 'mi-web', title: 'Mi web', icon: EarthGlobeIcon, component: MiWeb }, ...t],
+  tools: (t) => [...(TALLER ? [{ name: 'taller', title: 'Taller', icon: WrenchIcon, component: Tablero }] : []), { name: 'mi-web', title: 'Mi web', icon: EarthGlobeIcon, component: MiWeb }, ...t],
   plugins: [structureTool({ name: 'web', title: 'Formularios', icon: EarthGlobeIcon, structure: estructura }), esESLocale()],
   releases: { enabled: false },
   scheduledDrafts: { enabled: false },

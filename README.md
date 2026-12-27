@@ -27,7 +27,7 @@ npm run panel:demo
 
 Abre http://localhost:3335.
 
-**El panel ya está conectado, así que los cambios se hacen allí:** al compilar se sobrescribe lo que haya en `src/data/`.
+**El panel ya está conectado.** Horario, vacaciones, aviso, motos de ocasión, fotos, redes, teléfono y dirección se cambian allí: al compilar se sobrescribe lo que haya de eso en `src/data/`. Todo lo demás se cambia en los archivos.
 
 ## Cambiar datos sin panel
 
