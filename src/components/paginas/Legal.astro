@@ -5,7 +5,11 @@ import { negocio, direccionLinea } from '../../lib/negocio';
 interface Props { lang: Lang; tipo: 'avisoLegal' | 'privacidad' | 'cookies' }
 const { lang, tipo } = Astro.props;
 const es = lang === 'es';
-const L = negocio.legal;
+// En la propuesta faltan los datos fiscales. Con «publicado», astro.config.mjs no deja compilar sin ellos.
+const falta = JSON.stringify(negocio.legal).includes('PENDIENTE');
+const dato = (v: string) => (v.includes('PENDIENTE') ? (es ? 'por confirmar con el taller' : 'per confirmar amb el taller') : v);
+const L = { titular: dato(negocio.legal.titular), cif: dato(negocio.legal.cif), domicilio: dato(negocio.legal.domicilio) };
+const responsable = falta ? `${negocio.nombre}, ${direccionLinea} (${es ? 'datos fiscales por confirmar' : 'dades fiscals per confirmar'})` : `${L.titular} (${L.cif}), ${L.domicilio}`;
 const panel = negocio.citasEnPanel, correo = !!negocio.formulario.web3formsAccessKey || !panel;
 const analitica = !!negocio.analitica.plausibleDominio;
 const contacto = negocio.email ? `${negocio.email} / ${negocio.telefono}` : negocio.telefono;
@@ -61,7 +65,7 @@ const titulo = titulos[tipo];
     {tipo === 'privacidad' && (es ? (
       <>
         <h2>Responsable del tratamiento</h2>
-        <p>{L.titular} ({L.cif}), {L.domicilio}. Contacto: {contacto}.</p>
+        <p>{responsable}. Contacto: {contacto}.</p>
         <h2>Qué datos tratamos y para qué</h2>
         <p>Solo los que nos das en la hoja de taller (nombre, teléfono, moto, qué le pasa y cuándo te va bien traerla), para llamarte y cerrar la cita{panel && ', reparar la moto y enseñarte cómo va cuando pones tu código'}. No los usamos para publicidad.</p>
         <h2>Base legal</h2>
@@ -76,7 +80,7 @@ const titulo = titulos[tipo];
     ) : (
       <>
         <h2>Responsable del tractament</h2>
-        <p>{L.titular} ({L.cif}), {L.domicilio}. Contacte: {contacto}.</p>
+        <p>{responsable}. Contacte: {contacto}.</p>
         <h2>Quines dades tractem i per a què</h2>
         <p>Només les que ens dones al full de taller (nom, telèfon, moto, què li passa i quan et va bé portar-la), per trucar-te i concretar la cita{panel && ", reparar la moto i ensenyar-te com va quan poses el teu codi"}. No les fem servir per a publicitat.</p>
         <h2>Base legal</h2>
