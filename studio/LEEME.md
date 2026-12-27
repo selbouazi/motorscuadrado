@@ -53,7 +53,7 @@ Los pasos 1 a 5 están hechos el 26/12/2026: proyecto «Motos Cuadrado», `yeh46
 7. **Dar permiso al servidor:** en sanity.io/manage → *API* → *Tokens*, crear uno de tipo *Editor*. En Cloudflare, guardarlo como secreto con el nombre `SANITY_TOKEN`. No va en ningún archivo.
 8. **Encender las citas:** `"citasEnPanel": true` en `src/data/negocio.json` y la dirección de la web en `webUrl`, en `proyecto.json` (para los enlaces de WhatsApp). Volver a publicar web y panel.
 9. **Invitar al taller:** sanity.io/manage → proyecto → *Members*.
-10. **Que la web se actualice sola:** crear un *deploy hook* en Cloudflare y ponerlo en sanity.io/manage → *API* → *Webhooks* (dataset `production`; create, update y delete; método POST; filtro `_type != "entrada"`, para que mover una moto no recompile la web).
+10. **La web se actualiza sola (hecho en Vercel, 27/12/2026):** al publicar algo de «Mi web», el webhook «Actualizar la web» de Sanity avisa al *deploy hook* «Panel de Sanity» de Vercel y la web se vuelve a compilar. Las fichas de clientes no avisan. Para ver si llegó: `npx sanity hooks logs`. Quien tenga el enlace puede recompilar la web, así que no va en ningún archivo. **Al pasar a Cloudflare** hay que crear allí otro *deploy hook* y cambiar la dirección en sanity.io/manage → *API* → *Webhooks*. Si se añade un tipo nuevo a «Mi web», hay que sumarlo al filtro.
 
 ## Cómo funciona por dentro
 
