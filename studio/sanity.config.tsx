@@ -29,7 +29,7 @@ const theme = buildLegacyTheme({
 export default defineConfig({
   name: 'cuadrado',
   title: prueba ? 'Motos Cuadrado · Prueba' : demo ? 'Motos Cuadrado · Demostración' : 'Motos Cuadrado',
-  icon: Logo,
+  icon: () => <Logo />,
   theme,
   studio: { components: { layout: Marco, navbar: Barra, toolMenu: Menu } },
   projectId: demo ? 'demo' : proyecto.projectId || 'falta-id',

@@ -1,1 +1,0 @@
-import{$u as e,Es as t,Yn as n,ws as r}from"./sanity-BGmDkLIF.js";function i(i){return t(i)?`published`:r(i)?`drafts`:n(i)?e(i._id):typeof i==`string`?i:`drafts`}export{i as t};

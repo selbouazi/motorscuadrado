@@ -1,0 +1,1 @@
+import{qd as e}from"./sanity-C5M77f6I.js";function t(t,n){return t===n?!0:t===null||n===null?!1:t.element===n.element&&t.isChanged===n.isChanged&&t.hasFocus===n.hasFocus&&t.hasHover===n.hasHover&&t.hasRevertHover===n.hasRevertHover&&t.zIndex===n.zIndex&&e(t.path,n.path)}export{t};

@@ -1,6 +1,7 @@
 {
   "_publicado_ayuda": "Mientras sea false, la web se marca como propuesta (no la indexa Google, lo dice el pie y existe la página /propuesta/). Ponlo en true cuando el taller la compre.",
   "publicado": false,
+  "fachadaConPermiso": false,
   "_propuesta_ayuda": "Quién hace la web. Si rellenas las dos cosas, salen al final de /propuesta/ con un botón para llamarte.",
   "propuesta": { "nombre": "", "telefono": "" },
 

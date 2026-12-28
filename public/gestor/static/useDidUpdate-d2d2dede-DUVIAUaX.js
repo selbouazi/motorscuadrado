@@ -1,0 +1,1 @@
+import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{Gx as t,Kx as n,Td as e}from"./sanity-C5M77f6I.js";var i=t(),a=r(n(),1);function o(r,t,n){let o=i.c(5),s=n===void 0?e:n,c=a.useRef(void 0),l,u;o[0]!==s||o[1]!==r||o[2]!==t?(l=()=>{s(c.current,r)||(t(c.current,r),c.current=r)},u=[s,r,t],o[0]=s,o[1]=r,o[2]=t,o[3]=l,o[4]=u):(l=o[3],u=o[4]),a.useEffect(l,u)}export{o as t};

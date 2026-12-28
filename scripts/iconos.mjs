@@ -1,8 +1,9 @@
-// Favicon, icono de móvil, logotipo e imagen para compartir (WhatsApp, redes), a partir de la tipografía y de la mesa.
+// Favicon, icono de móvil, logotipo e imagen para compartir (WhatsApp, redes), a partir del rótulo del taller, la tipografía y la mesa.
 // Uso: npm run iconos
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import { trazado } from '../src/lib/cuadra.ts';
+import { letraC, rotulo } from '../src/lib/rotulo.ts';
 
 const ROJO = '#cf1f2a', PAPEL = '#f4f3f1';
 const bloque = (lineas, x, y, w, alto, hueco, pesos) => {
@@ -11,13 +12,13 @@ const bloque = (lineas, x, y, w, alto, hueco, pesos) => {
 };
 const svg = (w, h, dentro, fondo = true) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${fondo ? `<rect width="${w}" height="${h}" fill="${ROJO}"/>` : ''}${dentro}</svg>`;
 
-// El icono pequeño solo lleva las iniciales; a partir de 180 px cabe el rótulo entero.
-const mc = trazado(['MC'], 1, 0), an = 50, chico = svg(64, 64, bloque(['MC'], (64 - an) / 2, (64 - (mc.alto * an) / 100) / 2, an, 1, 0));
-const rotulo = (lado, margen) => svg(lado, lado, bloque(['MOTOS', 'CUAD', 'RADO'], margen, margen, lado - margen * 2, 1, 0.075, [1.12, 1, 1]));
+// El rótulo sobre una placa blanca, como en la fachada. En el icono pequeño solo cabe la «C».
+const placa = (x, y, w, h, aire, apilado) => { const r = rotulo(apilado), k = Math.min((w - aire * 2) / r.w, (h - aire * 2) / r.h); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/><g transform="translate(${x + (w - r.w * k) / 2} ${y + (h - r.h * k) / 2}) scale(${k})">${r.dentro}</g>`; };
+const chico = svg(64, 64, `<rect width="64" height="64" fill="#fff"/><g transform="translate(-306.8 -5.25) scale(.2322 .1935)">${letraC}</g>`, false), cuadro = (lado, margen) => svg(lado, lado, placa(0, lado * 0.26, lado, lado * 0.48, margen, true));
 await fs.writeFile('public/favicon.svg', chico + '\n');
 await sharp(Buffer.from(chico), { density: 288 }).resize(48).png().toFile('public/favicon-48.png');
-await sharp(Buffer.from(rotulo(180, 24)), { density: 144 }).resize(180).png().toFile('public/apple-touch-icon.png');
-await sharp(Buffer.from(rotulo(512, 64)), { density: 144 }).resize(512).png().toFile('public/img/logo.png');
+await sharp(Buffer.from(cuadro(180, 10)), { density: 144 }).resize(180).png().toFile('public/apple-touch-icon.png');
+await sharp(Buffer.from(cuadro(512, 28)), { density: 144 }).resize(512).png().toFile('public/img/logo.png');
 
 /** La mesa de la portada, compuesta a tamaño fijo sobre el rojo. */
 async function mesa(lado) {
@@ -34,7 +35,7 @@ async function mesa(lado) {
 const foto = await mesa(630);
 await sharp(await mesa(1200)).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' }).toFile('venta/mesa.jpg'); // para la hoja de venta
 for (const [lang, h1] of Object.entries({ es: ['El taller de motos', 'de Cunit donde', 'todo', 'cuadra'], ca: ['El taller de motos', 'de Cunit on', 'tot', 'quadra'] })) {
-  const letra = svg(1200, 630, bloque(h1, 40, 40, 520, 0.79, 0.04) + bloque(['977 67 48 54'], 40, 512, 520, 0.15, 0), false);
+  const letra = svg(1200, 630, bloque(h1, 40, 40, 520, 0.79, 0.04) + placa(40, 500, 520, 90, 14), false);
   await sharp({ create: { width: 1200, height: 630, channels: 3, background: ROJO } }).composite([{ input: foto, left: 570, top: 0 }, { input: Buffer.from(letra) }]).jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: '4:4:4' }).toFile(`public/img/compartir-${lang}.jpg`);
 }
 for (const f of ['public/favicon.svg', 'public/favicon-48.png', 'public/apple-touch-icon.png', 'public/img/logo.png', 'public/img/compartir-es.jpg', 'public/img/compartir-ca.jpg']) console.log(f, Math.round((await fs.stat(f)).size / 1024 * 10) / 10, 'KB');

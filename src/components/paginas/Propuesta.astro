@@ -3,6 +3,7 @@
 // Todo lo que se afirma aquí se puede comprobar en la propia web o en su ficha de Google.
 import Layout from '../../layouts/Layout.astro';
 import Bloque from '../Bloque.astro';
+import Fachada from '../Fachada.astro';
 import { routes, ui, type Lang } from '../../lib/i18n';
 import { negocio } from '../../lib/negocio';
 interface Props { lang: Lang }
@@ -44,6 +45,7 @@ const T = es
         ['Dónde queréis las citas', 'En un correo o en un WhatsApp.'],
         ['Repasar los trabajos', 'Quitamos lo que no hagáis y añadimos lo que falte.'],
         ['Confirmar horario y festivos', 'Están sacados de vuestra ficha de Google.'],
+        ['Vuestro permiso para la foto', 'La de la fachada es de vuestra ficha de Google. O nos dais otra, y mejor el rótulo en su archivo original.'],
         ['Los datos del aviso legal', 'Razón social, NIF y domicilio.'],
       ],
       masH: 'Si queréis ir más allá',
@@ -96,6 +98,7 @@ const T = es
         ['On voleu les cites', 'En un correu o en un WhatsApp.'],
         ['Repassar les feines', 'Traiem el que no feu i hi afegim el que falti.'],
         ['Confirmar horari i festius', 'Estan trets de la vostra fitxa de Google.'],
+        ['El vostre permís per a la foto', 'La de la façana és de la vostra fitxa de Google. O ens en doneu una altra, i millor el rètol en el seu arxiu original.'],
         ["Les dades de l'avís legal", 'Raó social, NIF i domicili.'],
       ],
       masH: 'Si voleu anar més enllà',
@@ -135,6 +138,8 @@ const T = es
       </div>
     </div>
   </section>
+
+  <Fachada {lang} />
 
   <section class="campo campo--grafito preg" aria-labelledby="preg-t">
     <div class="marco">

@@ -1,5 +1,7 @@
 ---
-import { trazado } from '../lib/cuadra';
-const t = trazado(['MOTOS', 'CUAD', 'RADO'], 1, 0.075, [1.12, 1, 1]);
+// El rótulo de la fachada sobre blanco, como en la calle.
+import { rotulo } from '../lib/rotulo';
+interface Props { apilado?: boolean; class?: string }
+const { apilado = false, class: c } = Astro.props, r = rotulo(apilado);
 ---
-<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true" focusable="false"><path d={t.d} /></svg>
+<svg class={c} viewBox={`-60 -50 ${r.w + 120} ${r.h + 100}`} aria-hidden="true" focusable="false" set:html={`<rect x="-60" y="-50" width="${r.w + 120}" height="${r.h + 100}" fill="#fff"/>${r.dentro}`} />

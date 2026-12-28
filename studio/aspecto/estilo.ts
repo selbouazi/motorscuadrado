@@ -55,7 +55,7 @@ export const CSS = `
 .mw__col { width:min(100% - 36px,600px); margin-inline:auto; }
 .mw h1, .mw h2 { font-family:var(--rotulo); font-weight:850; font-stretch:74%; line-height:1.02; } .mw h1 { font-size:42px; } .mw h2 { font-size:28px; margin-top:16px; }
 .mw__carga { padding:40px 18px; text-align:center; }
-.mw__rot { background:var(--rojo); color:var(--papel); padding:18px 0 22px; } .mw__rot svg { width:60px; height:60px; display:block; margin:0 0 14px -4px; }
+.mw__rot { background:var(--rojo); color:var(--papel); padding:18px 0 22px; } .mw__logo { width:min(100%,290px); margin-bottom:18px; }
 .mw__lista button { width:100%; min-height:84px; padding:10px 0; display:grid; grid-template-columns:34px minmax(0,1fr) 28px; gap:16px; align-items:center; border-bottom:1px solid var(--linea); }
 .mw__lista svg { font-size:36px; } .mw__lista svg:first-child { color:var(--rojo); } .mw__lista b { display:block; font-size:21px; line-height:1.25; } .mw__lista small { display:block; color:var(--gris); line-height:1.3; }
 .mw__lista em { display:inline-block; background:var(--ama); padding:2px 8px; font-size:16px; font-weight:600; } .mw__lista button:hover b { text-decoration:underline; text-underline-offset:4px; }

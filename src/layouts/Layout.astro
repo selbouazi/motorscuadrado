@@ -90,7 +90,7 @@ const oculta = noindex || !negocio.publicado;
 
     <header class="cabecera campo campo--rojo">
       <div class="marco cabecera__fila">
-        <a href={routes.inicio[lang]} class="cabecera__logo" aria-label={t.inicio} aria-current={page === 'inicio' && !suelta ? 'page' : undefined}><Logo /></a>
+        <a href={routes.inicio[lang]} class="cabecera__logo" aria-label={t.inicio} aria-current={page === 'inicio' && !suelta ? 'page' : undefined}><Logo class="cabecera__una" /><Logo apilado class="cabecera__dos" /></a>
         <div class="cabecera__dcha">
           <nav aria-label={t.principal}>
             <ul class="cabecera__nav">
@@ -113,7 +113,7 @@ const oculta = noindex || !negocio.publicado;
       <div class="marco">
         <a href={telHref} data-evento="llamada" class="pie__tel" aria-label={`${t.llamarAl} ${negocio.telefono}`}><Bloque as="span" lineas={[negocio.telefono]} alto={0.145} /></a>
         <div class="pie__datos">
-          <address>{negocio.nombre}<br />{direccionLinea}{wa && <Fragment><br /><a href={wa} data-evento="whatsapp" rel="noopener">{t.whatsapp}</a></Fragment>}{negocio.email && <Fragment><br /><a href={`mailto:${negocio.email}`}>{negocio.email}</a></Fragment>}</address>
+          <address><Logo class="pie__logo" /><span class="oculto">{negocio.nombre}</span>{direccionLinea}{wa && <Fragment><br /><a href={wa} data-evento="whatsapp" rel="noopener">{t.whatsapp}</a></Fragment>}{negocio.email && <Fragment><br /><a href={`mailto:${negocio.email}`}>{negocio.email}</a></Fragment>}</address>
           <dl class="pie__horario">{horarioResumen(lang).map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl>
           <nav aria-label="Legal">
             <ul class="pie__legal">
@@ -126,7 +126,7 @@ const oculta = noindex || !negocio.publicado;
         </div>
         {(redes.length > 0 || !negocio.publicado) && <ul class="pie__redes" hidden={!redes.length} aria-label={lang === 'es' ? 'Redes' : 'Xarxes'}>{(redes.length ? redes : [{ url: '#', nombre: '' }]).map((r) => <li><a class="boton boton--hueco" href={r.url} rel="noopener">{r.nombre}</a></li>)}</ul>}
         <p class="pie__nota">
-          {!negocio.publicado && <Fragment>{t.propuesta}{' '}<a href={routes.propuesta[lang]}>{t.propuestaLink}</a>.{' '}</Fragment>}{t.marcas}
+          {!negocio.publicado && <Fragment>{t.propuesta}{' '}<a href={routes.propuesta[lang]}>{t.propuestaLink}</a>. {t.fachada}{' '}</Fragment>}{t.marcas}
         </p>
       </div>
     </footer>
@@ -229,6 +229,7 @@ const oculta = noindex || !negocio.publicado;
 </html>
 
 <style>
+  .pie :global(.pie__logo) { display: block; width: min(100%, 17rem); height: auto; margin-bottom: var(--space-4); }
   .prueba { background: var(--fondo); color: var(--texto); font-size: var(--t-s); }
   .prueba p { padding-block: var(--space-2); text-align: center; line-height: 1.6; }
   .prueba :is(a, button) { margin-left: var(--space-3); padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
@@ -236,7 +237,9 @@ const oculta = noindex || !negocio.publicado;
   .tira p { padding-block: var(--space-2); text-align: center; line-height: 1.35; }
   .cabecera { container-type: inline-size; position: sticky; top: 0; z-index: 40; view-transition-name: cabecera; }
   .cabecera__fila { --lado: min((min(100cqw - 2 * var(--margen), var(--ancho)) - var(--calle)) / 2, max(26rem, 100svh - var(--cab) - 3.5rem)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: var(--cab); }
-  .cabecera__logo { flex: none; width: 2.875rem; }
+  .cabecera__logo { flex: 0 1 7rem; min-width: 3.5rem; }
+  .cabecera__logo > :global(svg) { display: block; width: 100%; height: auto; }
+  .cabecera__logo > :global(.cabecera__una) { display: none; }
   .cabecera__dcha { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
   .cabecera__nav { display: flex; margin-right: calc(-1 * var(--space-2)); }
   .cabecera__nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--space-2); font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -247,7 +250,9 @@ const oculta = noindex || !negocio.publicado;
   .cabecera__tel { display: none; }
   @media (hover: hover) { .cabecera__nav a:hover > span { border-bottom-color: currentColor; } }
   @media (min-width: 60rem) {
-    .cabecera__logo { width: 3.375rem; }
+    .cabecera__logo { flex-basis: 19rem; }
+    .cabecera__logo > :global(.cabecera__una) { display: block; }
+    .cabecera__logo > :global(.cabecera__dos) { display: none; }
     .cabecera__dcha { min-width: var(--lado); }
     .cabecera__nav { gap: var(--space-2); margin-inline: calc(-1 * var(--space-2)) 0; }
     .largo { display: inline; }

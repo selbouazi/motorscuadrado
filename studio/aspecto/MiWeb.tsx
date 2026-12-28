@@ -11,7 +11,7 @@ import { TagIcon } from '@sanity/icons/Tag'
 import proyecto from '../proyecto.json'
 import { DIAS } from '../schemas/piezas'
 import { Aviso, Cierres, Contacto, Fotos, Horario, Moto, Motos, dia, frase, hoyISO, type Guarda, type Pantalla } from './Pantallas'
-import { LOGO } from './logo'
+import { Logo } from './Marco'
 
 /** El gestor entero: una lista de seis cosas y, al tocar una, su pantalla con un botón de guardar. Sin borradores ni nada más de Sanity a la vista. */
 const PRUEBA = !!process.env.SANITY_STUDIO_PRUEBA, WEB = PRUEBA ? '/' : proyecto.webUrl
@@ -64,7 +64,7 @@ export function MiWeb() {
   ]
   return (
     <div className="mw" ref={caja}>
-      <header className="mw__rot"><div className="mw__col"><svg viewBox="0 0 100 100" fill="currentColor" role="img" aria-label="Motos Cuadrado"><path d={LOGO} /></svg><h1 tabIndex={-1}>¿Qué quieres cambiar?</h1></div></header>
+      <header className="mw__rot"><div className="mw__col"><div className="mw__logo"><Logo enLinea /></div><h1 tabIndex={-1}>¿Qué quieres cambiar?</h1></div></header>
       <main className="mw__col">
         {error && <p className="mal" role="alert">{error}</p>}
         <ul className="mw__lista">{filas.map(([k, I, t]) => <li key={k}><button type="button" onClick={() => ir(k)}><I aria-hidden="true" /><span><b>{PANTALLAS[k][0]}</b><small>{t}</small>{Object.keys(medias).some((x) => x.split('/')[0] === k) && <em>Sin guardar</em>}</span><ChevronRightIcon aria-hidden="true" /></button></li>)}</ul>

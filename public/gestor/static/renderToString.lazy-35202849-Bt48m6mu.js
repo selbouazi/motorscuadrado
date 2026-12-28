@@ -1,0 +1,1 @@
+import{t}from"./server.browser-C8ZYzy1z.js";var e=t().renderToString;export{e as default};

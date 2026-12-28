@@ -1,0 +1,1 @@
+import{Pd as e,kb as t}from"./sanity-C5M77f6I.js";function n(){let{renderingContext:n,getRenderingContext:r}=e();return t(n,r)}export{n as t};

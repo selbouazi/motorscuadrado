@@ -1,0 +1,15 @@
+---
+// La fachada del taller, de lado a lado. En el móvil, el rótulo de cerca.
+// La foto es de su ficha pública de Google: antes de publicar hace falta su permiso o una suya (negocio.json, "fachadaConPermiso").
+import type { Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<picture class="fachada">
+  <source media="(max-width: 47.99rem)" srcset="/img/taller/rotulo.webp" width="1010" height="480" />
+  <img src="/img/taller/fachada.webp" width="2384" height="582" alt={lang === 'es' ? 'La fachada de Motos Cuadrado, con su rótulo rojo y blanco' : 'La façana de Motos Cuadrado, amb el rètol vermell i blanc'} loading="lazy" decoding="async" />
+</picture>
+<style>
+  .fachada { display: block; background: var(--acero); }
+  .fachada img { display: block; width: 100%; height: auto; max-height: 34rem; object-fit: cover; }
+</style>

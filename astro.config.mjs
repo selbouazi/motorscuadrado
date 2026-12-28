@@ -20,6 +20,7 @@ const SITE = negocio.publicado || !provisional ? DOMINIO : new URL(provisional).
 if (negocio.publicado && process.argv.includes('build')) {
   const falta = [
     !negocio.citasEnPanel && !negocio.formulario.web3formsAccessKey && !negocio.whatsapp && 'a dónde llegan las citas ("citasEnPanel", "web3formsAccessKey" o "whatsapp")',
+    !negocio.fachadaConPermiso && 'el permiso del taller para la foto de la fachada, public/img/taller/ ("fachadaConPermiso")',
     /PENDIENTE/.test(JSON.stringify(negocio.legal)) && 'los datos del aviso legal ("legal")',
   ].filter(Boolean);
   if (falta.length) throw new Error(`Para publicar falta rellenar en src/data/negocio.json ${falta.join(' y ')}.`);

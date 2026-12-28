@@ -1,0 +1,1 @@
+import{Tf as e}from"./sanity-C5M77f6I.js";function t(t,n){return+e(t)>+e(n)}export{t};

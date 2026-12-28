@@ -1,1 +1,0 @@
-import{Eb as e,Gx as t,Ib as n,Nd as r,bx as i}from"./sanity-BGmDkLIF.js";var a=t(),o={value:null,loading:!0};function s(){let t=a.c(2),s=r(),l;return t[0]===s?l=t[1]:(l=s.getOrganizationId().pipe(i(c),n({value:null,loading:!0})),t[0]=s,t[1]=l),e(l,o)}function c(e){return{value:e,loading:!1}}export{s as t};

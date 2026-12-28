@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import QRCode from 'qrcode';
 import { cuadra, trazado } from '../src/lib/cuadra.ts';
+import { rotulo } from '../src/lib/rotulo.ts';
 
 const D = JSON.parse(await fs.readFile('venta/datos.json', 'utf8')), [url, precio] = process.argv.slice(2);
 if (url) D.url = url;
@@ -18,7 +19,7 @@ if (!chrome) throw new Error('No encuentro Google Chrome. Pon su ruta en la vari
 
 const svg = (lineas, alto, hueco, pesos) => { const t = trazado(lineas, alto, hueco, pesos); return `<svg viewBox="0 0 100 ${t.alto.toFixed(2)}" fill="currentColor" aria-hidden="true"><path d="${t.d}"/></svg>`; };
 const qr = D.url ? await QRCode.toString(D.url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1c1b1d', light: '#f4f3f100' } }) : '';
-const logo = svg(['MOTOS', 'CUAD', 'RADO'], 1, 0.075, [1.12, 1, 1]);
+const rot = rotulo(true), logo = `<svg viewBox="-60 -50 ${rot.w + 120} ${rot.h + 100}"><rect x="-60" y="-50" width="${rot.w + 120}" height="${rot.h + 100}" fill="#fff"/>${rot.dentro}</svg>`;
 const html = (await fs.readFile('venta/hoja.html', 'utf8'))
   .replace('{{titulo}}', svg(['Vuestra web', 'ya está', 'hecha'], 0.76, 0.075))
   .replace('{{precio}}', D.precio ? `<div class="precio">${svg([`${D.precio} €`], 0.42, 0)}<p>Un solo pago</p></div>` : '')
