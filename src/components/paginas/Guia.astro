@@ -8,47 +8,49 @@ const { lang } = Astro.props;
 const es = lang === 'es';
 const T = es
   ? {
-      title: 'Guía del gestor | Motos Cuadrado', desc: 'Cómo cambiar el horario, los avisos, las redes, las motos y las fotos de la web.',
-      h1: ['Toca', 'y publica'], frase: 'Así se lleva la web desde el móvil. No hay que instalar nada.', probar: 'Probar el gestor', propuesta: 'Ver la propuesta',
+      title: 'Guía del gestor | Motos Cuadrado', desc: 'Cómo cambiar el horario, los avisos, las motos, las fotos y el teléfono de la web.',
+      h1: ['Toca', 'y guarda'], frase: 'Así se cambia la web desde el móvil. No hay que instalar nada.', probar: 'Probar el gestor', propuesta: 'Ver la propuesta',
       pasosH: 'Siempre son tres pasos',
-      pasos: [['Toca un cuadro', 'Hay seis, y cada uno enseña lo que hay ahora en la web.'], ['Cambia lo que quieras', 'Se va guardando solo, pero todavía no sale en la web.'], ['Pulsa Publicar', 'Es el botón rojo de abajo. En un minuto está en todas las páginas.']],
-      seisH: 'Los seis cuadros',
+      pasos: [['Toca lo que quieras cambiar', 'Hay seis cosas en una lista. Debajo de cada una pone lo que hay ahora.'], ['Cámbialo', 'Se elige o se escribe, como en cualquier formulario del móvil.'], ['Toca Guardar', 'Es el botón rojo de abajo. En un minuto está en toda la web.']],
+      seisH: 'Las seis cosas',
       seis: [
-        ['horario', 'Horario y vacaciones', ['Cada día es una fila: cerrado, mañana y tarde, o sin parar.', 'Toca una hora para cambiarla.', 'Más abajo, en «Festivos y vacaciones», añade los días que cerráis.'], 'Pantalla del horario, con una fila por día'],
-        ['aviso', 'Aviso', ['Escribe una frase y sale arriba de la web.', 'Si pones «Hasta», se quita sola ese día.', 'Para quitarla antes, borra el texto y publica.'], 'Pantalla del aviso, con el texto y las fechas'],
-        ['motos', 'Motos de ocasión', ['Toca el + de arriba para añadir una.', 'Pon las fotos del móvil, el nombre y el precio.', 'Cuando la vendas, márcala como «Vendida».'], 'Ficha de una moto, con fotos, nombre y precio'],
-        ['', 'Redes', ['Escribe vuestro @usuario o pega el enlace.', 'La que dejes vacía no sale.']],
-        ['', 'Fotos del taller', ['Hasta doce. Arrástralas para ordenarlas.', 'Si sale alguien, pídele permiso antes.']],
-        ['', 'Teléfono y dirección', ['También el WhatsApp y el correo.', 'Se cambia una vez y cambia en toda la web, con el mapa.']],
+        ['horario', 'Horario', ['Toca un día y elige: mañana y tarde, sin parar o cerrado.', 'Si cambian todos, «Poner igual de lunes a viernes».'], 'El lunes abierto para cambiar sus horas'],
+        ['cierres', 'Días que cerráis', ['Pon el día y el motivo, y toca «Añadir».', 'Para vacaciones, pon también hasta qué día.'], 'Lista de festivos y formulario para añadir otro'],
+        ['aviso', 'Aviso', ['Escribe una frase y sale arriba de la web.', 'Si pones hasta qué día, se quita solo.'], 'La frase del aviso y hasta qué día sale'],
+        ['motos', 'Motos en venta', ['«Poner una moto»: fotos, nombre y precio.', 'Cuando la vendas, tócala y elige «Vendida».'], 'Formulario para poner una moto en venta'],
+        ['fotos', 'Fotos del taller', ['«Añadir foto» y ya está en la web.', 'Para quitar una, toca su ×.'], 'Pantalla de fotos, con el botón para añadir'],
+        ['contacto', 'Teléfono y redes', ['Teléfono, WhatsApp, correo, dirección y redes.', 'Lo cambias una vez y cambia en toda la web.'], 'Formulario con el teléfono, el WhatsApp y la dirección'],
       ],
       dudasH: 'Por si acaso',
       dudas: [
-        ['¿Puedo romper algo?', 'No. El diseño no se toca desde aquí. Si te equivocas en un dato, lo cambias y publicas otra vez.'],
-        ['¿Lo que cambie en la prueba lo ve alguien más?', 'No. Se queda en tu móvil o tu ordenador, y arriba de la web verás un botón para quitarlo.'],
-        ['¿El de verdad tampoco lleva contraseña?', 'Ese sí: entráis con vuestra cuenta, para que nadie más pueda cambiar la web.'],
-        ['¿Y si quiero cambiar otra cosa?', 'Los textos, los trabajos y los colores no están en el gestor, para que sea sencillo. Nos lo decís y lo cambiamos.'],
+        ['¿Puedo romper algo?', 'No. El diseño no se toca desde aquí. Si te equivocas, lo cambias y guardas otra vez.'],
+        ['¿Y si salgo sin guardar?', 'Al volver atrás, la lista te avisa con «Sin guardar». Entra otra vez y sigue donde estabas.'],
+        ['¿Lo que cambie en la prueba lo ve alguien más?', 'No. Solo tú, en ese móvil u ordenador. Con «Dejarlo como estaba» se borra todo.'],
+        ['¿El de verdad tampoco lleva contraseña?', 'Ese sí: entráis con vuestra cuenta, para que nadie más pueda cambiar la web. Las pantallas son las mismas.'],
+        ['¿Y si quiero cambiar otra cosa?', 'Los textos y el diseño no están aquí, para que sea sencillo. Nos lo decís y lo cambiamos.'],
       ],
     }
   : {
-      title: 'Guia del gestor | Motos Cuadrado', desc: "Com canviar l'horari, els avisos, les xarxes, les motos i les fotos del web.",
-      h1: ['Toca', 'i publica'], frase: "Així es porta el web des del mòbil. No cal instal·lar res. El gestor és en castellà.", probar: 'Provar el gestor', propuesta: 'Veure la proposta',
+      title: 'Guia del gestor | Motos Cuadrado', desc: "Com canviar l'horari, els avisos, les motos, les fotos i el telèfon del web.",
+      h1: ['Toca', 'i desa'], frase: 'Així es canvia el web des del mòbil. No cal instal·lar res. El gestor és en castellà.', probar: 'Provar el gestor', propuesta: 'Veure la proposta',
       pasosH: 'Sempre són tres passos',
-      pasos: [['Toca un quadre', "N'hi ha sis, i cadascun ensenya el que hi ha ara al web."], ['Canvia el que vulguis', 'Es va desant sol, però encara no surt al web.'], ['Prem Publicar', 'És el botó vermell de baix. En un minut és a totes les pàgines.']],
-      seisH: 'Els sis quadres',
+      pasos: [['Toca el que vulguis canviar', 'Hi ha sis coses en una llista. A sota de cadascuna hi ha el que surt ara.'], ["Canvia-ho", "S'escull o s'escriu, com en qualsevol formulari del mòbil."], ['Toca «Guardar»', 'És el botó vermell de baix. En un minut és a tot el web.']],
+      seisH: 'Les sis coses',
       seis: [
-        ['horario', 'Horari i vacances', ['Cada dia és una fila: tancat, matí i tarda, o sense parar.', 'Toca una hora per canviar-la.', 'Més avall, a «Festivos y vacaciones», afegeix els dies que tanqueu.'], "Pantalla de l'horari, amb una fila per dia"],
-        ['aviso', 'Avís', ['Escriu una frase i surt a dalt del web.', 'Si poses «Hasta», es treu sola aquell dia.', 'Per treure-la abans, esborra el text i publica.'], "Pantalla de l'avís, amb el text i les dates"],
-        ['motos', "Motos d'ocasió", ['Toca el + de dalt per afegir-ne una.', 'Posa les fotos del mòbil, el nom i el preu.', 'Quan la venguis, marca-la com a «Vendida».'], "Fitxa d'una moto, amb fotos, nom i preu"],
-        ['', 'Xarxes', ['Escriu el vostre @usuari o enganxa l\'enllaç.', 'La que deixis buida no surt.']],
-        ['', 'Fotos del taller', ['Fins a dotze. Arrossega-les per ordenar-les.', 'Si hi surt algú, demana-li permís abans.']],
-        ['', 'Telèfon i adreça', ['També el WhatsApp i el correu.', 'Es canvia un cop i canvia a tot el web, amb el mapa.']],
+        ['horario', 'Horari', ['Toca un dia i tria: matí i tarda, sense parar o tancat.', 'Si canvien tots, «Poner igual de lunes a viernes».'], 'El dilluns obert per canviar-ne les hores'],
+        ['cierres', 'Dies que tanqueu', ['Posa el dia i el motiu, i toca «Añadir».', 'Per a vacances, posa també fins a quin dia.'], 'Llista de festius i formulari per afegir-ne un altre'],
+        ['aviso', 'Avís', ['Escriu una frase i surt a dalt del web.', 'Si poses fins a quin dia, es treu sol.'], "La frase de l'avís i fins a quin dia surt"],
+        ['motos', 'Motos en venda', ['«Poner una moto»: fotos, nom i preu.', 'Quan la venguis, toca-la i tria «Vendida».'], 'Formulari per posar una moto en venda'],
+        ['fotos', 'Fotos del taller', ['«Añadir foto» i ja és al web.', 'Per treure-n\'una, toca la ×.'], 'Pantalla de fotos, amb el botó per afegir-ne'],
+        ['contacto', 'Telèfon i xarxes', ['Telèfon, WhatsApp, correu, adreça i xarxes.', 'Ho canvies un cop i canvia a tot el web.'], "Formulari amb el telèfon, el WhatsApp i l'adreça"],
       ],
       dudasH: 'Per si de cas',
       dudas: [
-        ['Puc espatllar res?', "No. El disseny no es toca des d'aquí. Si t'equivoques en una dada, la canvies i publiques un altre cop."],
-        ['El que canviï a la prova ho veu algú més?', "No. Es queda al teu mòbil o ordinador, i a dalt del web veuràs un botó per treure-ho."],
-        ['El de veritat tampoc porta contrasenya?', 'Aquest sí: hi entreu amb el vostre compte, perquè ningú més pugui canviar el web.'],
-        ['I si vull canviar una altra cosa?', 'Els textos, les feines i els colors no són al gestor, perquè sigui senzill. Ens ho dieu i ho canviem.'],
+        ['Puc espatllar res?', "No. El disseny no es toca des d'aquí. Si t'equivoques, ho canvies i ho deses un altre cop."],
+        ['I si surto sense desar?', "En tornar enrere, la llista t'avisa amb «Sin guardar». Torna a entrar i continua on eres."],
+        ['El que canviï a la prova ho veu algú més?', 'No. Només tu, en aquell mòbil o ordinador. Amb «Dejarlo como estaba» s\'esborra tot.'],
+        ['El de veritat tampoc porta contrasenya?', 'Aquest sí: hi entreu amb el vostre compte, perquè ningú més pugui canviar el web. Les pantalles són les mateixes.'],
+        ['I si vull canviar una altra cosa?', 'Els textos i el disseny no són aquí, perquè sigui senzill. Ens ho dieu i ho canviem.'],
       ],
     };
 const foto = (n: string) => `/img/guia/${n}.webp`;
@@ -63,7 +65,7 @@ const foto = (n: string) => `/img/guia/${n}.webp`;
           <div class="botones"><a href="/gestor/" class="boton">{T.probar}</a><a href={r.propuesta[lang]} class="boton boton--hueco">{T.propuesta}</a></div>
         </div>
       </div>
-      <div class="cuadro guia__movil campo--grafito"><img src={foto('cuadros')} width="780" height="1500" alt={es ? 'El gestor en el móvil: seis cuadros para tocar' : 'El gestor al mòbil: sis quadres per tocar'} /></div>
+      <div class="cuadro guia__movil campo--grafito"><img src={foto('cuadros')} width="780" height="1600" alt={es ? 'El gestor en el móvil: una lista con seis cosas para tocar' : 'El gestor al mòbil: una llista amb sis coses per tocar'} /></div>
     </div>
   </section>
 
@@ -125,7 +127,8 @@ const foto = (n: string) => `/img/guia/${n}.webp`;
 
   @media (min-width: 40rem) { .guia__plano { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 60rem) {
-    .guia__movil { max-height: none; }
+    .guia__movil { max-height: none; align-items: center; padding-block: var(--space-4); }
+    .guia__movil img { width: auto; max-width: 100%; height: calc(var(--lado) - 2 * var(--space-4)); }
     .guia__pasos ol, .guia__plano { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .guia__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   }

@@ -1,1 +1,0 @@
-import{Ot as e,Ux as t}from"./sanity-gZEIbLse.js";var n=t();function r(t,r,i){let a=n.c(8),o;a[0]!==r||a[1]!==t?(o=[`studio.structure-tool`,t,r].filter(Boolean),a[0]=r,a[1]=t,a[2]=o):o=a[2];let s=o.join(`.`),{value:c,set:l}=e(s),u;a[3]===l?u=a[4]:(u=e=>l(e??void 0),a[3]=l,a[4]=u);let d=u,f=c??i,p;return a[5]!==d||a[6]!==f?(p=[f,d],a[5]=d,a[6]=f,a[7]=p):p=a[7],p}export{r as t};

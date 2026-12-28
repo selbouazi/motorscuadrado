@@ -1,4 +1,5 @@
 import { buildLegacyTheme, defineConfig } from 'sanity'
+import { route } from 'sanity/router'
 import { structureTool } from 'sanity/structure'
 import { esESLocale } from '@sanity/locale-es-es'
 import { WrenchIcon } from '@sanity/icons/Wrench'
@@ -34,8 +35,9 @@ export default defineConfig({
   projectId: demo ? 'demo' : proyecto.projectId || 'falta-id',
   dataset: proyecto.dataset,
   ...(demo && { apiHost: prueba ? 'https://gestor.invalid' : 'http://localhost:3334' }),
-  tools: (t) => [...(TALLER ? [{ name: 'taller', title: 'Taller', icon: WrenchIcon, component: Tablero }] : []), { name: 'mi-web', title: 'Mi web', icon: EarthGlobeIcon, component: MiWeb }, ...t],
-  plugins: [structureTool({ name: 'web', title: 'Formularios', icon: EarthGlobeIcon, structure: estructura }), esESLocale()],
+  tools: (t) => [...(TALLER ? [{ name: 'taller', title: 'Taller', icon: WrenchIcon, component: Tablero }] : []), { name: 'mi-web', title: 'Mi web', icon: EarthGlobeIcon, component: MiWeb, router: route.create('/', [route.create('/:ver', [route.create('/:id')])]) }, ...t],
+  // Los formularios de Sanity solo hacen falta para las fichas del tablero.
+  plugins: [...(TALLER ? [structureTool({ name: 'web', title: 'Formularios', icon: EarthGlobeIcon, structure: estructura })] : []), esESLocale()],
   releases: { enabled: false },
   scheduledDrafts: { enabled: false },
   tasks: { enabled: false },

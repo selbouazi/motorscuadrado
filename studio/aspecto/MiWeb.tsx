@@ -1,66 +1,77 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useClient, useWorkspace } from 'sanity'
 import { useRouter } from 'sanity/router'
-// @ts-ignore: módulo de la web, sin tipos
-import { REDES } from '../../scripts/redes.mjs'
+import { BellIcon } from '@sanity/icons/Bell'
+import { CalendarIcon } from '@sanity/icons/Calendar'
+import { ChevronRightIcon } from '@sanity/icons/ChevronRight'
+import { ClockIcon } from '@sanity/icons/Clock'
+import { ImagesIcon } from '@sanity/icons/Images'
+import { MobileDeviceIcon } from '@sanity/icons/MobileDevice'
+import { TagIcon } from '@sanity/icons/Tag'
 import proyecto from '../proyecto.json'
-import { DIAS, fecha } from '../schemas/piezas'
+import { DIAS } from '../schemas/piezas'
+import { Aviso, Cierres, Contacto, Fotos, Horario, Moto, Motos, dia, frase, hoyISO, type Guarda, type Pantalla } from './Pantallas'
+import { LOGO } from './logo'
 
-const PRUEBA = !!process.env.SANITY_STUDIO_PRUEBA
-const API = { apiVersion: '2025-02-19' }
-// «drafts»: se ve lo último escrito, aunque falte publicarlo; «borradores» dice cuáles son.
-const TODO = `{ "ocasion": *[_type == "ocasion"] | order(_createdAt desc){ _id, estado, "foto": fotos[0].asset->url }, "galeria": *[_id == "galeria"][0].fotos[]{ "foto": asset->url },
-  "horario": *[_id == "horario"][0], "redes": *[_id == "redes"][0], "aviso": *[_id == "aviso"][0], "negocio": *[_id == "negocio"][0]{ telefono, whatsapp, calle } }`
-const mini = (u: string) => (u.includes('cdn.sanity.io') ? `${u}?w=320&h=320&fit=crop` : u)
-const hoyISO = () => new Date().toLocaleDateString('sv-SE')
-const h = (t?: string) => { const [a, b] = (t ?? '0:0').split(':').map(Number); return a + b / 60 }
-const corta = (t = '') => t.replace(/^0/, '')
+/** El gestor entero: una lista de seis cosas y, al tocar una, su pantalla con un botón de guardar. Sin borradores ni nada más de Sanity a la vista. */
+const PRUEBA = !!process.env.SANITY_STUDIO_PRUEBA, WEB = PRUEBA ? '/' : proyecto.webUrl
+const TODO = `{ "horario": *[_id == "horario"][0], "aviso": *[_id == "aviso"][0], "negocio": *[_id == "negocio"][0], "redes": *[_id == "redes"][0],
+  "galeria": *[_id == "galeria"][0]{ fotos[]{ ..., "url": asset->url } }, "ocasion": *[_type == "ocasion"] | order(_createdAt desc){ ..., fotos[]{ ..., "url": asset->url } } }`
+const PANTALLAS: Record<string, [string, Pantalla]> = {
+  horario: ['Horario', Horario], cierres: ['Días que cerráis', Cierres], aviso: ['Aviso', Aviso], motos: ['Motos en venta', Motos], fotos: ['Fotos del taller', Fotos], contacto: ['Teléfono y redes', Contacto],
+}
 
 export function MiWeb() {
-  const cliente = useClient(API), router = useRouter(), raiz = useWorkspace().basePath.replace(/\/$/, ''), vez = useRef(0)
-  const [d, setD] = useState<any>(null), [bor, setBor] = useState<string[]>([]), [error, setError] = useState('')
-  const trae = useCallback(async () => {
-    const v = ++vez.current
-    try { const [r, b] = await Promise.all([cliente.fetch(TODO, {}, { perspective: 'drafts' }), cliente.fetch('*[_id in path("drafts.**")]{ _id, _type }', {}, { perspective: 'raw' })]); if (v === vez.current) { setD(r); setBor((b as any[]).flatMap((x) => [x._id.replace('drafts.', ''), x._type])); setError('') } }
-    catch { setError('No hay conexión con el panel. Lo que ves puede estar atrasado.') }
-  }, [cliente])
-  useEffect(() => {
-    trae(); let t: any; const luego = () => { clearTimeout(t); t = setTimeout(trae, 400) }
-    const s = cliente.listen('*[_type != "entrada"]', {}, { includeResult: false, visibility: 'query' }).subscribe({ next: luego, error: () => {} })
-    addEventListener('focus', luego); return () => { clearTimeout(t); s.unsubscribe(); removeEventListener('focus', luego) }
-  }, [cliente, trae])
+  const cliente = useClient({ apiVersion: '2025-02-19' }), router = useRouter(), auth = useWorkspace().auth as any, caja = useRef<HTMLDivElement>(null)
+  const [d, setD] = useState<any>(null), [error, setError] = useState('')
+  // Lo escrito y sin guardar no se pierde al volver atrás: se queda aquí y la lista lo dice.
+  const [medias, setMedias] = useState<Record<string, any>>({})
+  const { ver, id } = router.state as { ver?: string; id?: string }, clave = id ? `${ver}/${id}` : ver ?? ''
+  const trae = useCallback(async () => { try { setD(await cliente.fetch(TODO, {}, { perspective: 'published', useCdn: false } as any)); setError('') } catch { setError('No hay conexión. Prueba otra vez en un momento.') } }, [cliente])
+  useEffect(() => { trae(); addEventListener('focus', trae); return () => removeEventListener('focus', trae) }, [trae])
+  useEffect(() => { caja.current?.scrollTo(0, 0); caja.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }) }, [clave])
+  const hayMedias = Object.keys(medias).length > 0
+  useEffect(() => { if (!hayMedias) return; const f = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f) }, [hayMedias])
 
-  const a = (ruta: string) => { const path = `${raiz}/web/${ruta}`; return { href: path, onClick: (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); router.navigateUrl({ path }) } } }
-  const Cuadro = ({ ruta, tipo, tono, titulo, texto, ir, children }: { ruta: string; tipo: string; tono: string; titulo: string; texto?: ReactNode; ir: string; children?: ReactNode }) => (
-    <a className={`cd cd--${tono}`} {...a(ruta)}><div style={{ display: 'grid', gap: 10 }}><h2>{titulo}</h2>{texto && <p>{texto}</p>}</div>{children}
-      <span className="cd__pie"><span className="cd__ir">{ir}</span>{bor.includes(tipo) && <span className="cd__bor">Sin publicar</span>}</span></a>
+  const ir = (v?: string, i?: string) => router.navigate(i ? { ver: v, id: i } : v ? { ver: v } : {})
+  const deja = (v: any) => setMedias(({ [clave]: _, ...m }) => (v === undefined ? m : { ...m, [clave]: v }))
+  /** Guarda directamente en lo publicado y quita el borrador que hubiera de antes. */
+  const guarda: Guarda = async (cambios) => {
+    const t = cliente.transaction()
+    for (const { id: _id, tipo = _id, pon, quita, borra } of cambios) { if (borra) t.delete(_id); else t.createIfNotExists({ _id, _type: tipo } as any).patch(_id, (p) => p.set(pon ?? {}).unset(quita ?? [])); t.delete(`drafts.${_id}`) }
+    await t.commit({ visibility: 'sync' } as any); await trae()
+  }
+  const sube = async (f: File) => { const a = await cliente.assets.upload('image', f, { filename: f.name }); return { _type: 'image', _key: a._id.slice(6, 18), asset: { _type: 'reference', _ref: a._id }, url: a.url } }
+
+  if (!d) return <div className="mw"><p className="mw__carga" role="status">{error || 'Un momento…'}</p></div>
+  const [titulo, P] = ver === 'motos' && id ? [id === 'nueva' ? 'Poner una moto' : 'Cambiar la moto', Moto] : PANTALLAS[ver ?? ''] ?? ['', null]
+  if (P) return (
+    <div className="mw" ref={caja}>
+      <header className="mw__cab"><button type="button" onClick={() => ir(id ? 'motos' : undefined)}><span aria-hidden="true">‹</span> Volver</button></header>
+      <main className="mw__col"><h1 tabIndex={-1}>{titulo}</h1>{error && <p className="mal" role="alert">{error}</p>}<P key={clave} d={d} id={id} media={medias[clave]} deja={deja} guarda={guarda} sube={sube} ir={ir} web={WEB} /></main>
+    </div>
   )
-  const H = d?.horario ?? {}, hoy = hoyISO(), cierre = (H.cierres ?? []).find((c: any) => c.desde <= hoy && (c.hasta || c.desde) >= hoy), prox = (H.cierres ?? []).filter((c: any) => c.desde > hoy).sort((x: any, y: any) => x.desde.localeCompare(y.desde))[0]
-  const iHoy = (new Date().getDay() + 6) % 7, dia = H[DIAS[iHoy][0]], venta = (d?.ocasion ?? []).filter((m: any) => m.estado !== 'vendida')
-  const abre = !d ? '' : cierre ? `Hoy cerrado: ${cierre.motivo?.es ?? ''}` : !dia || dia.cerrado ? 'Hoy cerrado' : `Hoy, de ${corta(dia.abre)} a ${corta(dia.cierra)}${dia.partido ? ` y de ${corta(dia.abre2)} a ${corta(dia.cierra2)}` : ''}`
-  const av = d?.aviso, avisoSale = av?.texto?.es?.trim() && (!av.desde || av.desde <= hoy) && (!av.hasta || av.hasta >= hoy)
-  const puestas = REDES.filter((r: any) => d?.redes?.[r.id]?.trim())
 
+  const hoy = hoyISO(), prox = (d.horario?.cierres ?? []).filter((c: any) => (c.hasta || c.desde) >= hoy).sort((a: any, b: any) => a.desde.localeCompare(b.desde))[0], av = d.aviso, cerrado = prox && prox.desde <= hoy
+  const n = d.ocasion.filter((m: any) => m.estado !== 'vendida').length, f = d.galeria?.fotos?.length ?? 0, hd = d.horario?.[DIAS[(new Date().getDay() + 6) % 7][0]]
+  const filas: [string, any, string][] = [
+    ['horario', ClockIcon, cerrado || !hd || hd.cerrado ? 'Hoy cerrado' : `Hoy, de ${frase(hd)}`],
+    ['cierres', CalendarIcon, prox ? `${prox.motivo?.es}, ${dia(prox.desde)}` : 'Ninguno puesto'],
+    ['aviso', BellIcon, av?.texto?.es?.trim() && !(av.hasta && av.hasta < hoy) ? `«${av.texto.es}»` : 'Ninguno puesto'],
+    ['motos', TagIcon, n ? `${n} en venta` : 'Ninguna'],
+    ['fotos', ImagesIcon, f ? `${f} ${f === 1 ? 'foto' : 'fotos'}` : 'Ninguna'],
+    ['contacto', MobileDeviceIcon, d.negocio?.telefono ?? ''],
+  ]
   return (
-    <div className="mw">
-      {error && <p className="mw__error" role="alert">{error}</p>}
-      <header className="mw__rot">
-        <h1>¿Qué quieres cambiar?</h1>
-        {PRUEBA ? <p>Es una prueba: toca un cuadro, cámbialo y pulsa Publicar. Solo lo ves tú, en este aparato. <a href="/">Ver cómo queda</a> <a href="/guia/">Guía</a> <button type="button" onClick={() => (window as any).gestorDePrueba?.deCero()}>Empezar de cero</button></p>
-        : <p>Toca un cuadro, cámbialo y pulsa Publicar. En un minuto está en la web.{proyecto.webUrl && <> <a href={proyecto.webUrl} target="_blank" rel="noreferrer">Ver la web</a></>}</p>}
-      </header>
-      <div className="mw__cuad">
-        <Cuadro ruta="horario" tipo="horario" tono="papel" titulo="Horario y vacaciones" texto={d && <>{abre}.{prox && <><br />Próximo cierre: {prox.motivo?.es}, {fecha(prox.desde)}.</>}</>} ir="Cambiar horario">
-          <span className="rj" aria-hidden="true">{DIAS.map(([k, n], i) => { const x = H[k] ?? { cerrado: true }, tr = x.cerrado ? [] : [[x.abre, x.cierra], ...(x.partido ? [[x.abre2, x.cierra2]] : [])]; return [<span key={k}>{n === 'Miércoles' ? 'X' : n[0]}</span>, <div key={`${k}d`} className={i === iHoy ? 'hoy' : ''}>{tr.map(([p, q], j) => <i key={j} style={{ left: `${((h(p) - 7) / 15) * 100}%`, width: `${((h(q) - h(p)) / 15) * 100}%` }} />)}</div>] })}</span></Cuadro>
-        <Cuadro ruta="aviso" tipo="aviso" tono="rojo" titulo={avisoSale ? 'Hay un aviso puesto' : 'Aviso arriba de la web'} texto={avisoSale ? `«${av.texto.es}»${av.hasta ? `, hasta el ${fecha(av.hasta)}` : ''}` : 'Ahora no sale ninguno. Sirve para avisar de vacaciones o de un cambio de horario.'} ir={avisoSale ? 'Cambiarlo o quitarlo' : 'Poner un aviso'} />
-        <Cuadro ruta="ocasion" tipo="ocasion" tono="ama" titulo="Motos de ocasión" texto={!d ? '' : venta.length ? `${venta.length} a la venta.` : 'Ninguna a la venta. Con una foto del móvil y el precio ya sale en la web.'} ir={venta.length ? 'Ver y subir motos' : 'Subir una moto'}>
-          <span className="ft">{[0, 1, 2].map((i) => (venta[i]?.foto ? <img key={i} src={mini(venta[i].foto)} alt="" /> : <i key={i} aria-hidden={!venta[i]} className={venta[i] ? 'sin' : ''}>{venta[i] ? 'Sin foto' : '+'}</i>))}</span></Cuadro>
-        <Cuadro ruta="redes" tipo="redes" tono="graf" titulo="Redes" texto={d && (puestas.length ? 'Salen al pie de todas las páginas.' : 'Todavía no hay ninguna. Basta con escribir vuestro @usuario.')} ir={puestas.length ? 'Cambiar redes' : 'Poner redes'}>
-          <span className="rd">{REDES.map((r: any) => <span key={r.id} className={puestas.includes(r) ? '' : 'no'}>{r.nombre}</span>)}</span></Cuadro>
-        <Cuadro ruta="galeria" tipo="galeria" tono="acero" titulo="Fotos del taller" texto={d && (d.galeria?.length ? `${d.galeria.length} en la web.` : 'Todavía no hay ninguna. La fachada, el taller o vosotros.')} ir={d?.galeria?.length ? 'Cambiar fotos' : 'Subir fotos'}>
-          <span className="ft">{[0, 1, 2].map((i) => (d?.galeria?.[i]?.foto ? <img key={i} src={mini(d.galeria[i].foto)} alt="" /> : <i key={i} aria-hidden="true">+</i>))}</span></Cuadro>
-        <Cuadro ruta="negocio" tipo="negocio" tono="rojo" titulo="Teléfono y dirección" texto={d && <>{d.negocio?.calle}.<br />WhatsApp: {d.negocio?.whatsapp || 'sin poner'}.</>} ir="Cambiar datos"><span className="mw__n">{d?.negocio?.telefono ?? ''}</span></Cuadro>
-      </div>
+    <div className="mw" ref={caja}>
+      <header className="mw__rot"><div className="mw__col"><svg viewBox="0 0 100 100" fill="currentColor" role="img" aria-label="Motos Cuadrado"><path d={LOGO} /></svg><h1 tabIndex={-1}>¿Qué quieres cambiar?</h1></div></header>
+      <main className="mw__col">
+        {error && <p className="mal" role="alert">{error}</p>}
+        <ul className="mw__lista">{filas.map(([k, I, t]) => <li key={k}><button type="button" onClick={() => ir(k)}><I aria-hidden="true" /><span><b>{PANTALLAS[k][0]}</b><small>{t}</small>{Object.keys(medias).some((x) => x.split('/')[0] === k) && <em>Sin guardar</em>}</span><ChevronRightIcon aria-hidden="true" /></button></li>)}</ul>
+        {WEB && <a className="bt bt--hueco" href={WEB} {...(!PRUEBA && { target: '_blank', rel: 'noreferrer' })}>Ver la web</a>}
+        {PRUEBA ? <p className="mw__nota">Es una prueba: lo que cambies solo lo ves tú, en este aparato. <a href="/guia/">Cómo se usa</a><button type="button" onClick={() => { setMedias({}); setTimeout(() => (window as any).gestorDePrueba?.deCero()) }}>Dejarlo como estaba</button></p>
+          : auth?.logout && <p className="mw__nota"><button type="button" onClick={() => auth.logout()}>Salir de la cuenta</button></p>}
+      </main>
     </div>
   )
 }

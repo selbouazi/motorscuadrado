@@ -1,0 +1,1 @@
+import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{Kx as t,k_ as n}from"./sanity-BGmDkLIF.js";var e=r(t(),1);function i(){let r=e.use(n);if(!r)throw Error(`FormBuilder: missing context value`);return r}export{i as t};

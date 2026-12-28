@@ -1,1 +1,0 @@
-import{Sb as e,Ux as n}from"./sanity-gZEIbLse.js";import{t}from"./CommonDateDirection-d9293e62-DVVp__9M.js";var r=n(),i=e();function a(e){let n=r.c(2),a;return n[0]===e?a=n[1]:(a=i.jsx(t,{...e,direction:`before`,isDateTime:!0}),n[0]=e,n[1]=a),a}export{a as default};

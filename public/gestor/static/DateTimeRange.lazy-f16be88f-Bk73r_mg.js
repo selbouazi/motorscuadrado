@@ -1,0 +1,1 @@
+import{Gx as e,wb as n}from"./sanity-BGmDkLIF.js";import{t}from"./CommonDateRange-d0609a3e-BacQInbn.js";var r=e(),i=n();function a(e){let n=r.c(2),a;return n[0]===e?a=n[1]:(a=i.jsx(t,{...e,isDateTime:!0}),n[0]=e,n[1]=a),a}export{a as default};

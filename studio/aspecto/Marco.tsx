@@ -18,19 +18,19 @@ export function Menu({ activeToolName, context, closeSidebar }: ToolMenuProps) {
     </nav>
   )
 }
-/** En el móvil, abajo, a mano del pulgar. Con una sola pantalla, es el botón para volver a los cuadros. */
+/** En el móvil, abajo, a mano del pulgar. Sin el tablero no hay barras: «Mi web» se basta sola. */
 export function Barra(p: NavbarProps) {
   const n = String(useRouterState((r) => r.tool) ?? '')
+  if (!TALLER) return <></>
   return (
     <>
       {p.renderDefault(p)}
-      {TALLER ? <nav aria-label="Pantallas, abajo" className="cu-abajo">{PANTALLAS.map(([id, t]) => <StateLink key={id} state={{ tool: id }} {...activa(n, id)}>{t}</StateLink>)}</nav>
-        : n === 'web' && <nav aria-label="Volver" className="cu-abajo"><StateLink state={{ tool: 'mi-web' }}>Volver a Mi web</StateLink></nav>}
+      <nav aria-label="Pantallas, abajo" className="cu-abajo">{PANTALLAS.map(([id, t]) => <StateLink key={id} state={{ tool: id }} {...activa(n, id)}>{t}</StateLink>)}</nav>
     </>
   )
 }
 
 export function Marco(p: LayoutProps) {
-  useEffect(() => { document.documentElement.lang = 'es' }, [])
+  useEffect(() => { document.documentElement.lang = 'es'; document.documentElement.classList.toggle('con-barra', TALLER) }, [])
   return <><style>{CSS}</style>{p.renderDefault(p)}</>
 }

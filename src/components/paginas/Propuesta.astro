@@ -30,11 +30,15 @@ const T = es
         ['El teléfono, siempre a un toque', 'En el móvil, Llamar y Pedir cita no se van de la pantalla, y se ve si estáis abiertos.', [r.contacto.es, 'Ver el horario']],
         [`Vuestro ${nota} trabaja`, `Nueve de cada diez opiniones son de cinco estrellas. Hoy eso solo lo ve quien ya ha encontrado vuestra ficha.`, [`${r.inicio.es}#opiniones`, 'Ver las opiniones']],
         ['La gama KYMCO, por carné', 'Quien busca su primera 125 ve cuáles puede llevar y os pregunta por ella con el modelo ya escrito.', [`${r.venta.es}#kymco`, 'Probad los carnés']],
-        ['Lo del día a día lo cambiáis vosotros', 'Horario, vacaciones, un aviso, redes, fotos y teléfono. Seis cuadros, desde el móvil, y en un minuto está en la web.', ['/gestor/', 'Probadlo, sin contraseña']],
         ['Motos de ocasión', 'Las subís vosotros con foto y precio. Cada una tiene su página para pasarla por WhatsApp.', [`${r.venta.es}#ocasion`, 'Ver un ejemplo']],
         ['La ITV os trae clientes', 'Calculan cuándo les toca, se lo apuntan en el calendario y piden la revisión.', [`${r.taller.es}#itv`, 'Probad la fecha']],
         ['En castellano y en catalán', 'Todas las páginas, también las legales, en los dos idiomas.', [r.inicio.ca, 'Verla en catalán']],
       ],
+      gestH: 'La cambiáis vosotros, desde el móvil',
+      gestP: 'Una lista con seis cosas. Tocas una, la cambias y le das a Guardar. En un minuto está en toda la web.',
+      gestL: ['Horario', 'Días que cerráis', 'Un aviso arriba de la web', 'Motos en venta', 'Fotos del taller', 'Teléfono y redes'],
+      gestN: 'Probadlo sin usuario ni contraseña. Es una prueba: lo que cambiéis solo lo veis vosotros, en ese aparato.',
+      gestB: ['Probar el gestor', 'Cómo se usa'], gestAlt: 'El gestor en el móvil, con las seis cosas que se pueden cambiar',
       faltaH: 'Qué falta para publicarla',
       faltaL: [
         ['Dónde queréis las citas', 'En un correo o en un WhatsApp.'],
@@ -51,9 +55,9 @@ const T = es
       ],
       dudasH: 'Lo que preguntaríamos nosotros',
       dudas: [
-        ['¿Hay que pagar cada mes?', 'No. Lo único fijo es renovar el dominio, unos 10 o 15 € al año. La web y el panel caben en planes gratuitos.'],
+        ['¿Hay que pagar cada mes?', 'No. Lo único fijo es renovar el dominio, unos 10 o 15 € al año. La web y el gestor caben en planes gratuitos.'],
         ['¿De quién es?', 'Vuestra. El dominio va a vuestro nombre y no depende de ninguna plataforma.'],
-        ['¿Y si cambia el horario o cerramos por vacaciones?', 'Lo cambiáis vosotros en el panel, desde el móvil. Se actualiza en todas las páginas.'],
+        ['¿Y si cambia el horario o cerramos por vacaciones?', 'Lo cambiáis vosotros en el gestor, desde el móvil. Se actualiza en todas las páginas.'],
         ['¿Saldremos los primeros en Google?', 'Eso no lo puede prometer nadie. Lo que sí hace es ponérselo fácil: carga rápido y lleva la dirección, el horario y los servicios como Google los pide.'],
       ],
       hablamos: '¿Lo hablamos?',
@@ -78,11 +82,15 @@ const T = es
         ['El telèfon, sempre a un toc', 'Al mòbil, Trucar i Demanar cita no marxen de la pantalla, i es veu si sou oberts.', [r.contacto.ca, "Veure l'horari"]],
         [`El vostre ${nota} treballa`, 'Nou de cada deu opinions són de cinc estrelles. Avui això només ho veu qui ja ha trobat la vostra fitxa.', [`${r.inicio.ca}#opiniones`, 'Veure les opinions']],
         ['La gamma KYMCO, per carnet', 'Qui busca la seva primera 125 veu quines pot portar i us pregunta per ella amb el model ja escrit.', [`${r.venta.ca}#kymco`, 'Proveu els carnets']],
-        ['El dia a dia el canvieu vosaltres', 'Horari, vacances, un avís, xarxes, fotos i telèfon. Sis quadres, des del mòbil, i en un minut és al web.', ['/gestor/', 'Proveu-ho, sense contrasenya']],
         ["Motos d'ocasió", 'Les pugeu vosaltres amb foto i preu. Cadascuna té la seva pàgina per passar-la per WhatsApp.', [`${r.venta.ca}#ocasion`, 'Veure un exemple']],
         ['La ITV us porta clients', "Calculen quan els toca, s'ho apunten al calendari i demanen la revisió.", [`${r.taller.ca}#itv`, 'Proveu la data']],
         ['En català i en castellà', 'Totes les pàgines, també les legals, en els dos idiomes.', [r.inicio.es, 'Veure-la en castellà']],
       ],
+      gestH: 'El canvieu vosaltres, des del mòbil',
+      gestP: 'Una llista amb sis coses. En toques una, la canvies i prems «Guardar». En un minut és a tot el web.',
+      gestL: ['Horari', 'Dies que tanqueu', 'Un avís a dalt del web', 'Motos en venda', 'Fotos del taller', 'Telèfon i xarxes'],
+      gestN: 'Proveu-ho sense usuari ni contrasenya. És una prova: el que canvieu només ho veieu vosaltres, en aquell aparell. El gestor és en castellà.',
+      gestB: ['Provar el gestor', 'Com es fa servir'], gestAlt: 'El gestor al mòbil, amb les sis coses que es poden canviar',
       faltaH: 'Què falta per publicar-lo',
       faltaL: [
         ['On voleu les cites', 'En un correu o en un WhatsApp.'],
@@ -99,9 +107,9 @@ const T = es
       ],
       dudasH: 'El que preguntaríem nosaltres',
       dudas: [
-        ['Cal pagar cada mes?', "No. L'única cosa fixa és renovar el domini, uns 10 o 15 € l'any. El web i el panell caben en plans gratuïts."],
+        ['Cal pagar cada mes?', "No. L'única cosa fixa és renovar el domini, uns 10 o 15 € l'any. El web i el gestor caben en plans gratuïts."],
         ['De qui és?', 'Vostre. El domini va a nom vostre i no depèn de cap plataforma.'],
-        ["I si canvia l'horari o tanquem per vacances?", "Ho canvieu vosaltres al panell, des del mòbil. S'actualitza a totes les pàgines."],
+        ["I si canvia l'horari o tanquem per vacances?", "Ho canvieu vosaltres al gestor, des del mòbil. S'actualitza a totes les pàgines."],
         ['Sortirem els primers a Google?', "Això no ho pot prometre ningú. El que sí que fa és posar-l'hi fàcil: carrega ràpid i porta l'adreça, l'horari i els serveis com Google els demana."],
       ],
       hablamos: 'En parlem?',
@@ -144,6 +152,19 @@ const T = es
       <ul class="hace__lista">
         {T.lista.map(([h, x, [href, a]]) => <li><h3 class="titulo titulo--m">{h}</h3><p>{x}</p><a class="enlace" href={href as string}>{a}</a></li>)}
       </ul>
+    </div>
+  </section>
+
+  <section class="campo campo--acero gest" aria-labelledby="gest-t">
+    <div class="marco gest__fila">
+      <div class="gest__txt">
+        <h2 class="titulo" id="gest-t">{T.gestH}</h2>
+        <p class="entradilla">{T.gestP}</p>
+        <ul>{T.gestL.map((x) => <li>{x}</li>)}</ul>
+        <p>{T.gestN}</p>
+        <div class="botones"><a href="/gestor/" class="boton">{T.gestB[0]}</a><a href={r.guia[lang]} class="boton boton--hueco">{T.gestB[1]}</a></div>
+      </div>
+      <img src="/img/guia/cuadros.webp" width="780" height="1600" alt={T.gestAlt} loading="lazy" decoding="async" />
     </div>
   </section>
 
@@ -210,6 +231,14 @@ const T = es
   .hace__lista li { display: grid; gap: var(--space-2); padding-block: var(--space-5); border-top: var(--trazo) solid var(--tinta); justify-items: start; }
   .hace__lista p { max-width: 50ch; }
 
+  .gest { padding-block: var(--space-9) var(--space-10); }
+  .gest__fila { display: grid; gap: var(--space-7) var(--calle); align-items: center; }
+  .gest__txt { display: grid; gap: var(--space-5); justify-items: start; }
+  .gest__txt ul { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 34rem; border-top: var(--trazo) solid var(--tinta); }
+  .gest__txt li { padding-block: var(--space-3); border-bottom: 1px solid var(--tinta-2); font-weight: 600; font-size: var(--t-l); }
+  .gest__txt > p:not(.entradilla) { max-width: 44ch; }
+  .gest img { width: min(100%, 22rem); height: auto; justify-self: center; border: 0.625rem solid var(--grafito); }
+
   .falta { padding-block: var(--space-10); }
   .falta__fila { display: grid; gap: var(--space-8) var(--calle); align-items: start; }
   .falta__lista { margin-top: var(--space-6); }
@@ -229,6 +258,7 @@ const T = es
   @media (min-width: 60rem) {
     .hace__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
     .hace__fila > h2 { position: sticky; top: calc(var(--cab) + 2rem); }
+    .gest__fila { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
     .falta__fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

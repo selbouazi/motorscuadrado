@@ -1,1 +1,0 @@
-import{Ss as e,Zu as t,qn as n,ws as r}from"./sanity-gZEIbLse.js";function i(i){return r(i)?`published`:e(i)?`drafts`:n(i)?t(i._id):typeof i==`string`?i:`drafts`}export{i as t};

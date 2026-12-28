@@ -1,15 +1,17 @@
 # Panel de Motos Cuadrado
 
-Lo abre el taller desde el móvil o el ordenador, en español y con los colores de la web. Es una pantalla con seis cuadros: se toca uno, se cambia y se pulsa *Publicar*. En un minuto está en la web.
+Lo abre el taller desde el móvil o el ordenador, en español y con los colores de la web. Es una lista con seis cosas: se toca una, se cambia y se toca *Guardar*. En un minuto está en la web. No hay borradores, ni menús, ni nada de Sanity a la vista.
 
-| Cuadro | Qué se cambia |
+| En la lista | Qué se cambia |
 |---|---|
-| Horario y vacaciones | Una fila por día y los días que se cierra |
-| Aviso | Una frase arriba de la web, con fecha de inicio y de fin |
-| Motos de ocasión | Fotos, precio, año, kilómetros, estado y descripción |
-| Redes | Instagram, Facebook, TikTok y YouTube: el @usuario o el enlace |
+| Horario | Cada día: mañana y tarde, sin parar o cerrado, y sus horas |
+| Días que cerráis | Festivos y vacaciones, con su motivo |
+| Aviso | Una frase arriba de la web y hasta qué día sale |
+| Motos en venta | Fotos, precio, año, kilómetros, estado y descripción |
 | Fotos del taller | Hasta 12 |
-| Teléfono y dirección | También WhatsApp y correo. El rótulo de la calle y el mapa cambian solos |
+| Teléfono y redes | Teléfono, WhatsApp, correo, dirección, Instagram, Facebook, TikTok y YouTube. El rótulo de la calle y el mapa cambian solos |
+
+Los textos se escriben solo en castellano: en la web catalana, el aviso, los motivos y las descripciones salen igual.
 
 **Lo demás no está a propósito**, para que sea fácil y nadie rompa el diseño. Los textos, los trabajos y sus precios, la gama KYMCO, las opiniones, las marcas, los datos legales y qué partes salen se cambian en `src/data/` y se suben a GitHub. En Sanity quedan documentos viejos de esas partes (`textos`, `secciones`, `opiniones`, `servicio-…`, `modelo-…`): la web ya no los lee.
 
@@ -53,6 +55,6 @@ Los pasos 1 a 5 están hechos el 26/12/2026: proyecto «Motos Cuadrado», `yeh46
 
 ## Cómo funciona por dentro
 
-El aspecto está en `aspecto/`: `estilo.ts` (colores y letras, los de `src/styles/global.css`), `Marco.tsx` (barras), `MiWeb.tsx` (los cuadros) y `Dia.tsx` (cada fila del horario). Si se cambia un color en la web, hay que cambiarlo también en `estilo.ts` y en el tema de `sanity.config.tsx`. Tras actualizar Sanity, mirar la demo: algunos retoques dependen de nombres internos suyos y podrían perderse, sin que el panel deje de funcionar.
+El gestor está en `aspecto/`: `MiWeb.tsx` (la lista y el guardado), `Pantallas.tsx` (cada pantalla), `estilo.ts` (colores y letras, los de `src/styles/global.css`) y `Marco.tsx` (barras, solo con el tablero). Guarda directamente en lo publicado. Los formularios de Sanity (`schemas/`) solo se ven con el tablero encendido. Si se cambia un color en la web, hay que cambiarlo también en `estilo.ts` y en el tema de `sanity.config.tsx`. Tras actualizar Sanity, mirar la demo: algunos retoques dependen de nombres internos suyos y podrían perderse, sin que el panel deje de funcionar.
 
 Al compilar, `scripts/cms.mjs` lee lo publicado y escribe `src/data/*.json` y `public/img/cms/`. Si Sanity no responde o algo está mal rellenado, la web se queda con lo último bueno y lo dice. `worker/index.js` es lo único que se ejecuta en el servidor: guarda la cita, busca una moto por su código y apunta la respuesta al presupuesto. `npm run pruebas`, en la raíz, comprueba todo sin cuenta.

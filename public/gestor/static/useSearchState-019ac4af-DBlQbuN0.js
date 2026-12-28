@@ -1,1 +1,0 @@
-import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{Wx as t,uv as n}from"./sanity-gZEIbLse.js";var e=r(t(),1);function i(){let r=e.use(n);if(r===void 0)throw Error(`useSearchState must be used within an SearchProvider`);return r}export{i as t};
