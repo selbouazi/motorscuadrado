@@ -11,7 +11,8 @@ import { Tablero } from './tablero/Tablero'
 import { Barra, Logo, Marco, Menu } from './aspecto/Marco'
 import { MiWeb } from './aspecto/MiWeb'
 
-const demo = !!process.env.SANITY_STUDIO_DEMO
+// `prueba`: el gestor de /gestor/, con los datos en el navegador de cada persona (demo/navegador.mjs).
+const demo = !!process.env.SANITY_STUDIO_DEMO, prueba = !!process.env.SANITY_STUDIO_PRUEBA
 // Las pantallas fijas no se crean: ya están. Las fichas de motos solo nacen en el tablero o en la web,
 // que les ponen un identificador privado («entrada.…»); creadas de otra forma, sus datos serían públicos.
 const FIJOS = new Set<string>(UNICOS), SIN_NUEVO = new Set<string>([...FIJOS, 'entrada'])
@@ -26,13 +27,13 @@ const theme = buildLegacyTheme({
 
 export default defineConfig({
   name: 'cuadrado',
-  title: demo ? 'Motos Cuadrado · Demostración' : 'Motos Cuadrado',
+  title: prueba ? 'Motos Cuadrado · Prueba' : demo ? 'Motos Cuadrado · Demostración' : 'Motos Cuadrado',
   icon: Logo,
   theme,
   studio: { components: { layout: Marco, navbar: Barra, toolMenu: Menu } },
   projectId: demo ? 'demo' : proyecto.projectId || 'falta-id',
   dataset: proyecto.dataset,
-  ...(demo && { apiHost: 'http://localhost:3334' }),
+  ...(demo && { apiHost: prueba ? 'https://gestor.invalid' : 'http://localhost:3334' }),
   tools: (t) => [...(TALLER ? [{ name: 'taller', title: 'Taller', icon: WrenchIcon, component: Tablero }] : []), { name: 'mi-web', title: 'Mi web', icon: EarthGlobeIcon, component: MiWeb }, ...t],
   plugins: [structureTool({ name: 'web', title: 'Formularios', icon: EarthGlobeIcon, structure: estructura }), esESLocale()],
   releases: { enabled: false },

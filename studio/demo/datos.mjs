@@ -10,7 +10,9 @@ export const fichas = () => [
   { estado: 'lista', moto: 'KYMCO Super Dink 350', nombre: 'Nuria (ejemplo)', matricula: '0003 XXX', averias: ['Cadena y corona: Toca cambiar el kit'], origen: 'web', idioma: 'ca', d: 0 },
   { estado: 'entregada', moto: 'Derbi Senda', nombre: 'Pau (ejemplo)', averias: ['Luces: No va el faro'], origen: 'mostrador', d: 3 },
 ].map(({ d, ...f }, i) => ({ _id: `entrada.ejemplo-${i}`, _type: 'entrada', idioma: 'es', telefono: `600 000 0${10 + i}`, codigo: `EJEM${'ABCDEFGH'[i]}${2 + i}`, creada: h(d + 1), movida: h(d), ...f }));
+/** Las mismas tres que enseña la web mientras el taller no tiene ninguna (src/lib/ocasion.ts). */
 export const motos = () => [
-  { nombre: 'Scooter 125 (ejemplo)', precio: 1950, ano: 2021, km: 12400, estado: 'disponible' },
-  { nombre: 'Naked 500 (ejemplo)', precio: 4600, ano: 2020, km: 18900, estado: 'reservada' },
-].map((m, i) => ({ _id: `ejemplo${i}`, _type: 'ocasion', ...m }));
+  { _id: 'ejemplo-scooter-125', nombre: 'Scooter 125 (ejemplo)', precio: 1950, ano: 2021, km: 12400, estado: 'disponible' },
+  { _id: 'ejemplo-naked-500', nombre: 'Naked 500 (ejemplo)', precio: 4600, ano: 2020, km: 18900, estado: 'reservada' },
+  { _id: 'ejemplo-ciclomotor-50', nombre: 'Ciclomotor 50 (ejemplo)', precio: 980, ano: 2019, km: 7300, estado: 'disponible' },
+].map((m) => ({ _type: 'ocasion', ...m }));

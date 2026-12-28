@@ -21,6 +21,14 @@ Hay una segunda pantalla, «Taller», para llevar las motos que entran y salen: 
 
 En `studio/`, `npm run demo` y abrir http://localhost:3335. Es el panel de verdad con motos inventadas. No usa internet ni guarda nada: al cerrarlo se olvida.
 
+### El gestor de prueba, con un enlace y sin contraseña
+
+https://motorscuadrado.vercel.app/gestor/ es este mismo panel para que el taller lo pruebe antes de decidirse. Cada persona cambia su copia, que se queda en su navegador: no llega al panel de verdad ni la ve nadie más. En ese navegador la web enseña los cambios, con una barra arriba para quitarlos (`src/scripts/prueba.ts`). La guía para el dueño está en `/guia/`.
+
+- Se compila con `npm run gestor` (en la raíz) y se sube con el resto: `public/gestor/`. **Hay que repetirlo si cambia algo de `studio/` o los datos de partida.**
+- `demo/nube.mjs` hace de Sanity; `demo/navegador.mjs` la mete en el navegador.
+- Con `"publicado": true` desaparecen el gestor de prueba, la guía y la propuesta. El de verdad sigue en motos-cuadrado.sanity.studio, con cuenta.
+
 ## Privacidad
 
 - El proyecto gratuito de Sanity es público: cualquiera puede leer lo que se publica en la web. **Las fichas de clientes no**, porque su identificador lleva un punto (`entrada.…`) y [Sanity solo enseña esos documentos con clave](https://www.sanity.io/docs/content-lake/ids). Por eso las fichas solo se crean desde el tablero o la web. No hay que crearlas de otra forma.

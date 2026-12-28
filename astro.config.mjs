@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import negocio from './src/data/negocio.json' with { type: 'json' };
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 
 // Dominio definitivo. Lo usan canonical, hreflang, sitemap y la imagen que sale al compartir el enlace.
 const DOMINIO = 'https://www.motoscuadrado.es';
@@ -31,9 +31,11 @@ export default defineConfig({
   devToolbar: { enabled: false },
   build: { inlineStylesheets: 'always' },
   integrations: [
+    // El gestor de prueba (public/gestor/) solo va con la propuesta.
+    { name: 'sin-gestor-de-prueba', hooks: { 'astro:build:done': ({ dir }) => { if (negocio.publicado) rmSync(new URL('gestor/', dir), { recursive: true, force: true }); } } },
     sitemap({
       i18n: { defaultLocale: 'es', locales: { es: 'es-ES', ca: 'ca-ES' } },
-      filter: (url) => !/\/(propuesta|proposta|mi-moto|la-meva-moto|ejemplo-[a-z0-9-]+)\//.test(url),
+      filter: (url) => !/\/(propuesta|proposta|guia|mi-moto|la-meva-moto|ejemplo-[a-z0-9-]+)\//.test(url),
     }),
   ],
 });

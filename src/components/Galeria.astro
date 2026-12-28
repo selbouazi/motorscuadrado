@@ -2,17 +2,18 @@
 // Fotos del taller, subidas desde el panel. Sin fotos, la sección no existe.
 import datos from '../data/galeria.json';
 import Foto from './Foto.astro';
+import { negocio } from '../lib/negocio';
 import type { FotoWeb } from '../lib/ocasion';
 import type { Lang } from '../lib/i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const fotos = datos as unknown as FotoWeb[];
 ---
-{fotos.length > 0 && (
-  <section class="campo gale" aria-labelledby="gale-t">
+{(fotos.length > 0 || !negocio.publicado) && (
+  <section class="campo gale" hidden={!fotos.length} aria-labelledby="gale-t">
     <div class="marco">
       <h2 class="titulo" id="gale-t">{lang === 'es' ? 'El taller por dentro' : 'El taller per dins'}</h2>
-      <div class="gale__plano">{fotos.map((f) => <Foto {f} {lang} sizes="(min-width: 60rem) 32vw, 46vw" />)}</div>
+      <div class="gale__plano">{(fotos.length ? fotos : [undefined]).map((f) => <Foto {f} {lang} sizes="(min-width: 60rem) 32vw, 46vw" />)}</div>
     </div>
   </section>
 )}

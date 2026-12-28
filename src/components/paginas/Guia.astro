@@ -1,0 +1,132 @@
+---
+// Guía del gestor para el dueño. Las capturas salen del gestor de prueba (public/img/guia/).
+import Layout from '../../layouts/Layout.astro';
+import Bloque from '../Bloque.astro';
+import { routes as r, type Lang } from '../../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const T = es
+  ? {
+      title: 'Guía del gestor | Motos Cuadrado', desc: 'Cómo cambiar el horario, los avisos, las redes, las motos y las fotos de la web.',
+      h1: ['Toca', 'y publica'], frase: 'Así se lleva la web desde el móvil. No hay que instalar nada.', probar: 'Probar el gestor', propuesta: 'Ver la propuesta',
+      pasosH: 'Siempre son tres pasos',
+      pasos: [['Toca un cuadro', 'Hay seis, y cada uno enseña lo que hay ahora en la web.'], ['Cambia lo que quieras', 'Se va guardando solo, pero todavía no sale en la web.'], ['Pulsa Publicar', 'Es el botón rojo de abajo. En un minuto está en todas las páginas.']],
+      seisH: 'Los seis cuadros',
+      seis: [
+        ['horario', 'Horario y vacaciones', ['Cada día es una fila: cerrado, mañana y tarde, o sin parar.', 'Toca una hora para cambiarla.', 'Más abajo, en «Festivos y vacaciones», añade los días que cerráis.'], 'Pantalla del horario, con una fila por día'],
+        ['aviso', 'Aviso', ['Escribe una frase y sale arriba de la web.', 'Si pones «Hasta», se quita sola ese día.', 'Para quitarla antes, borra el texto y publica.'], 'Pantalla del aviso, con el texto y las fechas'],
+        ['motos', 'Motos de ocasión', ['Toca el + de arriba para añadir una.', 'Pon las fotos del móvil, el nombre y el precio.', 'Cuando la vendas, márcala como «Vendida».'], 'Ficha de una moto, con fotos, nombre y precio'],
+        ['', 'Redes', ['Escribe vuestro @usuario o pega el enlace.', 'La que dejes vacía no sale.']],
+        ['', 'Fotos del taller', ['Hasta doce. Arrástralas para ordenarlas.', 'Si sale alguien, pídele permiso antes.']],
+        ['', 'Teléfono y dirección', ['También el WhatsApp y el correo.', 'Se cambia una vez y cambia en toda la web, con el mapa.']],
+      ],
+      dudasH: 'Por si acaso',
+      dudas: [
+        ['¿Puedo romper algo?', 'No. El diseño no se toca desde aquí. Si te equivocas en un dato, lo cambias y publicas otra vez.'],
+        ['¿Lo que cambie en la prueba lo ve alguien más?', 'No. Se queda en tu móvil o tu ordenador, y arriba de la web verás un botón para quitarlo.'],
+        ['¿El de verdad tampoco lleva contraseña?', 'Ese sí: entráis con vuestra cuenta, para que nadie más pueda cambiar la web.'],
+        ['¿Y si quiero cambiar otra cosa?', 'Los textos, los trabajos y los colores no están en el gestor, para que sea sencillo. Nos lo decís y lo cambiamos.'],
+      ],
+    }
+  : {
+      title: 'Guia del gestor | Motos Cuadrado', desc: "Com canviar l'horari, els avisos, les xarxes, les motos i les fotos del web.",
+      h1: ['Toca', 'i publica'], frase: "Així es porta el web des del mòbil. No cal instal·lar res. El gestor és en castellà.", probar: 'Provar el gestor', propuesta: 'Veure la proposta',
+      pasosH: 'Sempre són tres passos',
+      pasos: [['Toca un quadre', "N'hi ha sis, i cadascun ensenya el que hi ha ara al web."], ['Canvia el que vulguis', 'Es va desant sol, però encara no surt al web.'], ['Prem Publicar', 'És el botó vermell de baix. En un minut és a totes les pàgines.']],
+      seisH: 'Els sis quadres',
+      seis: [
+        ['horario', 'Horari i vacances', ['Cada dia és una fila: tancat, matí i tarda, o sense parar.', 'Toca una hora per canviar-la.', 'Més avall, a «Festivos y vacaciones», afegeix els dies que tanqueu.'], "Pantalla de l'horari, amb una fila per dia"],
+        ['aviso', 'Avís', ['Escriu una frase i surt a dalt del web.', 'Si poses «Hasta», es treu sola aquell dia.', 'Per treure-la abans, esborra el text i publica.'], "Pantalla de l'avís, amb el text i les dates"],
+        ['motos', "Motos d'ocasió", ['Toca el + de dalt per afegir-ne una.', 'Posa les fotos del mòbil, el nom i el preu.', 'Quan la venguis, marca-la com a «Vendida».'], "Fitxa d'una moto, amb fotos, nom i preu"],
+        ['', 'Xarxes', ['Escriu el vostre @usuari o enganxa l\'enllaç.', 'La que deixis buida no surt.']],
+        ['', 'Fotos del taller', ['Fins a dotze. Arrossega-les per ordenar-les.', 'Si hi surt algú, demana-li permís abans.']],
+        ['', 'Telèfon i adreça', ['També el WhatsApp i el correu.', 'Es canvia un cop i canvia a tot el web, amb el mapa.']],
+      ],
+      dudasH: 'Per si de cas',
+      dudas: [
+        ['Puc espatllar res?', "No. El disseny no es toca des d'aquí. Si t'equivoques en una dada, la canvies i publiques un altre cop."],
+        ['El que canviï a la prova ho veu algú més?', "No. Es queda al teu mòbil o ordinador, i a dalt del web veuràs un botó per treure-ho."],
+        ['El de veritat tampoc porta contrasenya?', 'Aquest sí: hi entreu amb el vostre compte, perquè ningú més pugui canviar el web.'],
+        ['I si vull canviar una altra cosa?', 'Els textos, les feines i els colors no són al gestor, perquè sigui senzill. Ens ho dieu i ho canviem.'],
+      ],
+    };
+const foto = (n: string) => `/img/guia/${n}.webp`;
+---
+<Layout {lang} page="guia" title={T.title} description={T.desc} noindex>
+  <section class="portada campo campo--amarillo">
+    <div class="marco cuadros">
+      <div class="cuadro cuadro--letra">
+        <Bloque as="h1" lineas={T.h1} alto={0.66} hueco={0.045} />
+        <div class="interior__pie guia__pie">
+          <p class="entradilla">{T.frase}</p>
+          <div class="botones"><a href="/gestor/" class="boton">{T.probar}</a><a href={r.propuesta[lang]} class="boton boton--hueco">{T.propuesta}</a></div>
+        </div>
+      </div>
+      <div class="cuadro guia__movil campo--grafito"><img src={foto('cuadros')} width="780" height="1500" alt={es ? 'El gestor en el móvil: seis cuadros para tocar' : 'El gestor al mòbil: sis quadres per tocar'} /></div>
+    </div>
+  </section>
+
+  <section class="campo campo--grafito guia__pasos" aria-labelledby="pasos-t">
+    <div class="marco">
+      <h2 class="titulo" id="pasos-t">{T.pasosH}</h2>
+      <ol>{T.pasos.map(([h, p], i) => <li><b aria-hidden="true">{i + 1}</b><h3 class="titulo titulo--m">{h}</h3><p>{p}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="campo guia__seis" aria-labelledby="seis-t">
+    <div class="marco">
+      <h2 class="titulo" id="seis-t">{T.seisH}</h2>
+      <div class="guia__plano">
+        {T.seis.map(([n, h, pasos, alt]) => (
+          <article>
+            {n && <img src={foto(n as string)} width="780" height="1240" alt={alt as string} loading="lazy" decoding="async" />}
+            <h3 class="titulo titulo--m">{h}</h3>
+            <ul>{(pasos as string[]).map((p) => <li>{p}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="campo campo--acero guia__dudas" aria-labelledby="dudas-t">
+    <div class="marco guia__fila">
+      <div><h2 class="titulo" id="dudas-t">{T.dudasH}</h2><a href="/gestor/" class="boton">{T.probar}</a></div>
+      <dl>{T.dudas.map(([p, x]) => <div><dt>{p}</dt><dd>{x}</dd></div>)}</dl>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .guia__pie .botones { display: flex !important; }
+  .guia__movil { overflow: hidden; display: grid; justify-items: center; align-items: start; padding: clamp(1.25rem, 5cqi, 3rem) var(--space-4) 0; background: var(--grafito); max-height: 34rem; }
+  .guia__movil img { width: min(100%, 22rem); height: auto; }
+
+  .guia__pasos { padding-block: var(--space-9); }
+  .guia__pasos ol, .guia__plano ul { list-style: none; margin: 0; padding: 0; }
+  .guia__pasos ol { display: grid; gap: var(--space-6) var(--calle); margin-top: var(--space-7); }
+  .guia__pasos li { display: grid; gap: var(--space-2); align-content: start; }
+  .guia__pasos b { font: 850 clamp(4rem, 9vw, 8rem) / 0.8 var(--f-rotulo); color: var(--amarillo); margin-bottom: var(--space-3); }
+  .guia__pasos p { max-width: 34ch; color: var(--suave); }
+
+  .guia__seis { padding-block: var(--space-9) var(--space-10); }
+  .guia__plano { display: grid; gap: var(--space-8) var(--calle); margin-top: var(--space-7); }
+  .guia__plano ul { margin-top: var(--space-2); }
+  .guia__plano article { display: grid; gap: var(--space-3); align-content: start; }
+  .guia__plano img { width: 100%; height: auto; border: var(--trazo) solid var(--tinta); margin-bottom: var(--space-2); }
+  .guia__plano li { padding: var(--space-3) 0; border-top: 1px solid var(--linea); max-width: 44ch; }
+
+  .guia__dudas { padding-block: var(--space-9) var(--space-10); }
+  .guia__fila { display: grid; gap: var(--space-6) var(--calle); align-items: start; }
+  .guia__fila > div:first-child { display: grid; gap: var(--space-5); justify-items: start; }
+  .guia__dudas dl > div { display: grid; gap: var(--space-2); padding-block: var(--space-4); border-top: 1px solid var(--tinta-2); }
+  .guia__dudas dt { font-weight: 600; font-size: var(--t-l); }
+  .guia__dudas dd { max-width: 56ch; }
+
+  @media (min-width: 40rem) { .guia__plano { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) {
+    .guia__movil { max-height: none; }
+    .guia__pasos ol, .guia__plano { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .guia__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  }
+</style>

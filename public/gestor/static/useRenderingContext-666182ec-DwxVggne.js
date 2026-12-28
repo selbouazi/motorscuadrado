@@ -1,0 +1,1 @@
+import{Db as e,Md as t}from"./sanity-gZEIbLse.js";function n(){let{renderingContext:n,getRenderingContext:r}=t();return e(n,r)}export{n as t};

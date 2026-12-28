@@ -12,6 +12,8 @@ Ahora mismo es una **propuesta**: no la indexa Google, lo dice el pie y existe u
 | `/taller/` | `/ca/taller/` | 12 trabajos con síntomas para marcar, cuándo toca la ITV y la cita |
 | `/venta/` | `/ca/venda/` | Gama KYMCO, motos de ocasión, garantía y equipamiento |
 | `/venta/<moto>/` | `/ca/venda/<moto>/` | Una página por cada moto de ocasión |
+| `/guia/` | `/ca/guia/` | Guía del gestor de prueba. Al publicar no sale |
+| `/gestor/` | | Gestor de prueba, sin contraseña: los cambios se quedan en el navegador de cada uno (`npm run gestor`). Al publicar no sale |
 | `/mi-moto/` | `/ca/la-meva-moto/` | El cliente ve cómo va su moto y acepta el presupuesto. Sin panel, es una demostración, y al publicar no sale |
 | `/contacto/` | `/ca/contacte/` | Horario, dirección, mapa y cita |
 | `/aviso-legal/`, `/privacidad/`, `/cookies/` | `/ca/avis-legal/`, `/ca/privacitat/`, `/ca/galetes/` | Legales |

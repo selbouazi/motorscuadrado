@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
-import { useClient } from 'sanity'
+import { useClient, useWorkspace } from 'sanity'
 import { useRouter } from 'sanity/router'
 // @ts-ignore: módulo de la web, sin tipos
 import { REDES } from '../../scripts/redes.mjs'
 import proyecto from '../proyecto.json'
 import { DIAS, fecha } from '../schemas/piezas'
 
+const PRUEBA = !!process.env.SANITY_STUDIO_PRUEBA
 const API = { apiVersion: '2025-02-19' }
 // «drafts»: se ve lo último escrito, aunque falte publicarlo; «borradores» dice cuáles son.
 const TODO = `{ "ocasion": *[_type == "ocasion"] | order(_createdAt desc){ _id, estado, "foto": fotos[0].asset->url }, "galeria": *[_id == "galeria"][0].fotos[]{ "foto": asset->url },
@@ -16,7 +17,7 @@ const h = (t?: string) => { const [a, b] = (t ?? '0:0').split(':').map(Number); 
 const corta = (t = '') => t.replace(/^0/, '')
 
 export function MiWeb() {
-  const cliente = useClient(API), router = useRouter(), vez = useRef(0)
+  const cliente = useClient(API), router = useRouter(), raiz = useWorkspace().basePath.replace(/\/$/, ''), vez = useRef(0)
   const [d, setD] = useState<any>(null), [bor, setBor] = useState<string[]>([]), [error, setError] = useState('')
   const trae = useCallback(async () => {
     const v = ++vez.current
@@ -29,7 +30,7 @@ export function MiWeb() {
     addEventListener('focus', luego); return () => { clearTimeout(t); s.unsubscribe(); removeEventListener('focus', luego) }
   }, [cliente, trae])
 
-  const a = (ruta: string) => { const path = `/web/${ruta}`; return { href: path, onClick: (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); router.navigateUrl({ path }) } } }
+  const a = (ruta: string) => { const path = `${raiz}/web/${ruta}`; return { href: path, onClick: (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); router.navigateUrl({ path }) } } }
   const Cuadro = ({ ruta, tipo, tono, titulo, texto, ir, children }: { ruta: string; tipo: string; tono: string; titulo: string; texto?: ReactNode; ir: string; children?: ReactNode }) => (
     <a className={`cd cd--${tono}`} {...a(ruta)}><div style={{ display: 'grid', gap: 10 }}><h2>{titulo}</h2>{texto && <p>{texto}</p>}</div>{children}
       <span className="cd__pie"><span className="cd__ir">{ir}</span>{bor.includes(tipo) && <span className="cd__bor">Sin publicar</span>}</span></a>
@@ -45,7 +46,8 @@ export function MiWeb() {
       {error && <p className="mw__error" role="alert">{error}</p>}
       <header className="mw__rot">
         <h1>¿Qué quieres cambiar?</h1>
-        <p>Toca un cuadro, cámbialo y pulsa Publicar. En un minuto está en la web.{proyecto.webUrl && <> <a href={proyecto.webUrl} target="_blank" rel="noreferrer">Ver la web</a></>}</p>
+        {PRUEBA ? <p>Es una prueba: toca un cuadro, cámbialo y pulsa Publicar. Solo lo ves tú, en este aparato. <a href="/">Ver cómo queda</a> <a href="/guia/">Guía</a> <button type="button" onClick={() => (window as any).gestorDePrueba?.deCero()}>Empezar de cero</button></p>
+        : <p>Toca un cuadro, cámbialo y pulsa Publicar. En un minuto está en la web.{proyecto.webUrl && <> <a href={proyecto.webUrl} target="_blank" rel="noreferrer">Ver la web</a></>}</p>}
       </header>
       <div className="mw__cuad">
         <Cuadro ruta="horario" tipo="horario" tono="papel" titulo="Horario y vacaciones" texto={d && <>{abre}.{prox && <><br />Próximo cierre: {prox.motivo?.es}, {fecha(prox.desde)}.</>}</>} ir="Cambiar horario">

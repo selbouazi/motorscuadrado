@@ -10,6 +10,7 @@
     "carga": "node scripts/carga.mjs",
     "panel": "npm --prefix studio run dev",
     "panel:demo": "npm --prefix studio run demo",
+    "gestor": "node scripts/gestor.mjs",
     "pruebas": "node scripts/pruebas-panel.mjs && node scripts/pruebas-servidor.mjs",
     "preview": "astro preview",
     "imagenes": "node scripts/imagenes.mjs",

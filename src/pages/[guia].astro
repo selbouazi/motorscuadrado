@@ -1,0 +1,7 @@
+---
+// /guia/ solo se genera mientras la web no está publicada: explica el gestor de prueba (/gestor/).
+import Guia from '../components/paginas/Guia.astro';
+import { negocio } from '../lib/negocio';
+export const getStaticPaths = () => (negocio.publicado ? [] : [{ params: { guia: 'guia' } }]);
+---
+<Guia lang="es" />

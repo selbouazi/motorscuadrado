@@ -69,13 +69,24 @@ const oculta = noindex || !negocio.publicado;
   <body>
     <a href="#contenido" class="salta">{t.skip}</a>
 
+    {!negocio.publicado && (
+      <div class="prueba campo--grafito" id="prueba" role="region" aria-label={t.pruebaTit} hidden><p class="marco">{t.prueba} <a href="/gestor/">{t.pruebaSigue}</a> <button type="button">{t.pruebaFin}</button></p></div>
+      <script>
+        // Lo que se haya cambiado en el gestor de prueba, en este navegador (src/scripts/prueba.ts).
+        let p; try { p = JSON.parse(localStorage.getItem('cuadrado-prueba') ?? 'null'); } catch { /* sin permiso o a medias */ }
+        if (p) import('../scripts/prueba').then((m) => m.pinta(p));
+      </script>
+    )}
+
     {avisoTxt && (
-      <div class="tira campo--amarillo" id="tira" role="note" hidden={!!(av.desde || av.hasta)} data-desde={av.desde} data-hasta={av.hasta}><p class="marco">{avisoTxt}</p></div>
+      <div class="tira campo--amarillo" id="tira" role="region" aria-label={t.avisoTit} hidden={!!(av.desde || av.hasta)} data-desde={av.desde} data-hasta={av.hasta}><p class="marco">{avisoTxt}</p></div>
       <script is:inline>
         // El aviso sale y se quita solo en sus fechas, sin volver a publicar la web.
         (function () { var t = document.getElementById('tira'), h = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); t.hidden = !!((t.dataset.desde && h < t.dataset.desde) || (t.dataset.hasta && h > t.dataset.hasta)); })();
       </script>
     )}
+
+    {!negocio.publicado && !avisoTxt && <div class="tira campo--amarillo" id="tira" role="region" aria-label={t.avisoTit} hidden><p class="marco"></p></div>}
 
     <header class="cabecera campo campo--rojo">
       <div class="marco cabecera__fila">
@@ -113,7 +124,7 @@ const oculta = noindex || !negocio.publicado;
             </ul>
           </nav>
         </div>
-        {redes.length > 0 && <ul class="pie__redes" aria-label={lang === 'es' ? 'Redes' : 'Xarxes'}>{redes.map((r) => <li><a class="boton boton--hueco" href={r.url} rel="noopener">{r.nombre}</a></li>)}</ul>}
+        {(redes.length > 0 || !negocio.publicado) && <ul class="pie__redes" hidden={!redes.length} aria-label={lang === 'es' ? 'Redes' : 'Xarxes'}>{(redes.length ? redes : [{ url: '#', nombre: '' }]).map((r) => <li><a class="boton boton--hueco" href={r.url} rel="noopener">{r.nombre}</a></li>)}</ul>}
         <p class="pie__nota">
           {!negocio.publicado && <Fragment>{t.propuesta}{' '}<a href={routes.propuesta[lang]}>{t.propuestaLink}</a>.{' '}</Fragment>}{t.marcas}
         </p>
@@ -122,7 +133,7 @@ const oculta = noindex || !negocio.publicado;
 
     <nav class:list={['barra', wa && 'barra--tres']} aria-label={t.rapido}>
       <a href={telHref} data-evento="llamada" class="barra__tel"><Icon n="tel" /><span>{t.llamar}<small data-estado="corto"></small></span></a>
-      {wa && <a href={wa} data-evento="whatsapp" rel="noopener" class="barra__wa"><Icon n="wa" /><span>{t.whatsapp}</span></a>}
+      {(wa || !negocio.publicado) && <a href={wa ?? '#'} hidden={!wa} data-evento="whatsapp" rel="noopener" class="barra__wa"><Icon n="wa" /><span>{t.whatsapp}</span></a>}
       <a href={cita} class="barra__cita"><Icon n="cita" /><span>{t.pedirCita} <b data-cuenta hidden></b></span></a>
     </nav>
 
@@ -139,9 +150,11 @@ const oculta = noindex || !negocio.publicado;
       </div>
     )}
 
-    <script is:inline define:vars={{ cfg: estadoConfig, tx: estadoTextos }}>
+    <script is:inline define:vars={{ cfg: estadoConfig, tx: estadoTextos, propuesta: !negocio.publicado }}>
       // "Abierto hasta las…" en hora de Madrid, teniendo en cuenta los cierres extraordinarios.
       (function () {
+        // En la propuesta, el horario del gestor de prueba si se ha cambiado en este navegador.
+        if (propuesta) try { var pr = JSON.parse(localStorage.getItem('cuadrado-prueba')); if (pr) { cfg.horario = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].map(function (d) { return pr.negocio.horario[d] || []; }); cfg.cierres = pr.negocio.cierres.map(function (c) { return [c.desde, c.hasta || c.desde]; }); } } catch (e) {}
         function partes(d) {
           var o = {};
           new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(d).forEach(function (x) { o[x.type] = x.value; });
@@ -216,6 +229,9 @@ const oculta = noindex || !negocio.publicado;
 </html>
 
 <style>
+  .prueba { background: var(--fondo); color: var(--texto); font-size: var(--t-s); }
+  .prueba p { padding-block: var(--space-2); text-align: center; line-height: 1.6; }
+  .prueba :is(a, button) { margin-left: var(--space-3); padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
   .tira { background: var(--fondo); color: var(--texto); font-weight: 600; }
   .tira p { padding-block: var(--space-2); text-align: center; line-height: 1.35; }
   .cabecera { container-type: inline-size; position: sticky; top: 0; z-index: 40; view-transition-name: cabecera; }

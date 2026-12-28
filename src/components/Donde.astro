@@ -3,21 +3,17 @@
 import Bloque from './Bloque.astro';
 import Icon from './Icon.astro';
 import { ui, routes, type Lang } from '../lib/i18n';
-import { negocio, horario, horarioFilas, cierresProximos, comoLlegarUrl, mapaUrl, calleRotulo, diasAbierto, texto } from '../lib/negocio';
+import { negocio, cuadricula, horarioFilas, cierresProximos, comoLlegarUrl, mapaUrl, calleRotulo, diasAbierto, texto } from '../lib/negocio';
 interface Props { lang: Lang; /** En la página de contacto el titular es el h1. */ portada?: boolean }
 const { lang, portada = false } = Astro.props;
 const H = portada ? 'h1' : 'h2';
 const es = lang === 'es', t = ui[lang];
-const h = (s: string) => +s.slice(0, 2) + +s.slice(3) / 60;
-const puntos = horario.flat(2).map(h);
-const DE = puntos.length ? Math.floor(Math.min(...puntos)) : 9, A = puntos.length ? Math.ceil(Math.max(...puntos)) + 0.5 : 20.5, N = (A - DE) * 2;
-const filas = horario.map((tr) => Array.from({ length: N }, (_, i) => tr.some(([a, b]) => DE + i / 2 >= h(a) && DE + i / 2 < h(b))));
-const horas = Array.from({ length: 12 }, (_, i) => DE + i * 2).filter((x) => (x - DE) * 2 + 3 <= N);
+const { de: DE, n: N, horas, filas } = cuadricula();
 const dias = diasAbierto(lang), enCunit = `${es ? 'En' : 'A'} Cunit, ${dias[0].toLowerCase()}${dias.slice(1)}`;
 const cierres = cierresProximos(lang).slice(0, 3);
 const T = es
-  ? { h: dias, h1: enCunit, ahora: 'Ahora', cierra: 'Cerramos también', calle: calleRotulo, mapa: 'Ver el mapa aquí', aviso: 'El mapa es de Google y puede instalar sus cookies.', mas: 'Política de cookies', a: 'Hacia Cubelles', b: 'Hacia Segur' }
-  : { h: dias, h1: enCunit, ahora: 'Ara', cierra: 'També tanquem', calle: calleRotulo, mapa: 'Veure el mapa aquí', aviso: 'El mapa és de Google i pot instal·lar les seves galetes.', mas: 'Política de galetes', a: 'Cap a Cubelles', b: 'Cap a Segur' };
+  ? { h: dias, h1: enCunit, ahora: 'Ahora', cierra: 'Cerramos también', calle: calleRotulo(), mapa: 'Ver el mapa aquí', aviso: 'El mapa es de Google y puede instalar sus cookies.', mas: 'Política de cookies', a: 'Hacia Cubelles', b: 'Hacia Segur' }
+  : { h: dias, h1: enCunit, ahora: 'Ara', cierra: 'També tanquem', calle: calleRotulo(), mapa: 'Veure el mapa aquí', aviso: 'El mapa és de Google i pot instal·lar les seves galetes.', mas: 'Política de galetes', a: 'Cap a Cubelles', b: 'Cap a Segur' };
 ---
 <section class:list={['campo donde', portada && 'donde--portada']} id="donde" aria-labelledby="donde-t">
   <div class="marco donde__fila">
@@ -28,13 +24,13 @@ const T = es
         {filas.map((f, d) => <div class="reloj__dia" data-d={d}><b>{t.diasLetra[d]}</b>{f.map((on) => <i class:list={[on && 'on']} />)}</div>)}
       </div>
       <dl class="donde__horas">{horarioFilas(lang).map(([d, x]) => <div><dt>{d}</dt><dd>{x}</dd></div>)}</dl>
-      {cierres.length > 0 && <p class="donde__cierres"><strong>{T.cierra}:</strong> {new Intl.ListFormat(lang).format(cierres.map((c) => `${c.fecha} (${c.porque})`))}.</p>}
+      {(cierres.length > 0 || !negocio.publicado) && <p class="donde__cierres" hidden={!cierres.length}><strong>{T.cierra}:</strong> <span>{new Intl.ListFormat(lang).format(cierres.map((c) => `${c.fecha} (${c.porque})`))}.</span></p>}
     </div>
     <div class="donde__col donde__col--sitio">
       <Bloque lineas={T.calle} alto={0.62} hueco={0.045} class="donde__calle" />
       <p>{texto('sitioTexto', lang)}</p>
       <div class="botones">
-        <a href={comoLlegarUrl} data-evento="como-llegar" rel="noopener" class="boton"><Icon n="mapa" />{t.comoLlegar}</a>
+        <a href={comoLlegarUrl()} data-evento="como-llegar" rel="noopener" class="boton"><Icon n="mapa" />{t.comoLlegar}</a>
         <button type="button" class="boton boton--hueco" data-mapa data-src={mapaUrl(lang)}>{T.mapa}</button>
       </div>
       <p class="donde__aviso">{T.aviso} <a href={routes.cookies[lang]}>{T.mas}</a></p>

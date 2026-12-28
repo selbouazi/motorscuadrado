@@ -1,0 +1,1 @@
+import{Pb as e,Ux as t,jd as n,vx as r,wb as i}from"./sanity-gZEIbLse.js";var a=t(),o={value:null,loading:!0};function s(){let t=a.c(2),s=n(),l;return t[0]===s?l=t[1]:(l=s.getOrganizationId().pipe(r(c),e({value:null,loading:!0})),t[0]=s,t[1]=l),i(l,o)}function c(e){return{value:e,loading:!1}}export{s as t};

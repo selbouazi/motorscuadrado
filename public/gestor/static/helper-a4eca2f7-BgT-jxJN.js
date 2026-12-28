@@ -1,0 +1,1 @@
+function e(e,t=2){if(e===0)return`0 Bytes`;let n=t<0?0:t,r=[`Bytes`,`KB`,`MB`,`GB`,`TB`,`PB`,`EB`,`ZB`,`YB`],i=Math.floor(Math.log(e)/Math.log(1024));return`${parseFloat((e/1024**i).toFixed(n))} ${r[i]}`}export{e as t};

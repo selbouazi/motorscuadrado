@@ -11,6 +11,7 @@ export const routes = {
   privacidad: { es: '/privacidad/', ca: '/ca/privacitat/' },
   cookies: { es: '/cookies/', ca: '/ca/galetes/' },
   propuesta: { es: '/propuesta/', ca: '/ca/proposta/' },
+  guia: { es: '/guia/', ca: '/ca/guia/' },
 } as const;
 
 export type RouteKey = keyof typeof routes;
@@ -47,6 +48,11 @@ export const ui = {
     waMensaje: 'Hola, os escribo desde la web de Motos Cuadrado.',
     propuesta: 'Esto es una propuesta de diseño para Motos Cuadrado. Todavía no es su web oficial.',
     propuestaLink: 'Para el taller: qué hace esta web',
+    pruebaTit: 'Vista de prueba',
+    avisoTit: 'Aviso del taller',
+    prueba: 'Así quedan vuestros cambios. Solo los ves tú, en este aparato.',
+    pruebaSigue: 'Seguir cambiando',
+    pruebaFin: 'Quitar los cambios',
     marcas: 'Las marcas citadas pertenecen a sus propietarios. Las imágenes de piezas son ilustraciones 3D propias.',
   },
   ca: {
@@ -80,6 +86,11 @@ export const ui = {
     waMensaje: 'Hola, us escric des del web de Motos Cuadrado.',
     propuesta: 'Això és una proposta de disseny per a Motos Cuadrado. Encara no és el seu web oficial.',
     propuestaLink: 'Per al taller: què fa aquest web',
+    pruebaTit: 'Vista de prova',
+    avisoTit: 'Avís del taller',
+    prueba: 'Així queden els vostres canvis. Només els veus tu, en aquest aparell.',
+    pruebaSigue: 'Continuar canviant',
+    pruebaFin: 'Treure els canvis',
     marcas: 'Les marques citades pertanyen als seus propietaris. Les imatges de peces són il·lustracions 3D pròpies.',
   },
 } as const;

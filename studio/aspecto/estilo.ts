@@ -54,7 +54,8 @@ export const CSS = `
 .mw__rot { background:var(--rojo); color:var(--papel); padding:clamp(20px,2.6cqi,40px) clamp(18px,2.4cqi,34px); display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px 40px; }
 .mw__rot h1 { font-size:clamp(38px,5cqi,76px); line-height:.96; }
 .mw__rot p { font-size:18px; max-width:26em; }
-.mw__rot a { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; font-weight:600; } .mw__rot a:focus-visible { outline-color:var(--papel); outline-offset:3px; }
+.mw__rot a { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; font-weight:600; } .mw__rot p > :is(a,button) { margin-right:14px; } .mw__rot button { padding:0; border:0; background:none; font:600 18px/1.45 var(--texto); color:inherit; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; cursor:pointer; } .mw__rot button:focus-visible { outline:4px solid var(--papel); outline-offset:3px; }
+.mw__rot a:focus-visible { outline-color:var(--papel); outline-offset:3px; }
 .mw__cuad { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .cd { position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:20px; min-height:clamp(240px,22cqi,400px); padding:clamp(18px,2.4cqi,34px); overflow:hidden; min-width:0; }
 .cd h2 { font-size:clamp(28px,2.8cqi,44px); line-height:1.03; text-wrap:balance; } .cd p { max-width:32em; } .cd__pie { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; justify-content:space-between; }
