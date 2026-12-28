@@ -3,6 +3,10 @@
   "rewrites": [{ "source": "/gestor/:ruta*", "destination": "/gestor/index.html" }],
   "headers": [
     {
+      "source": "/gestor/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
       "source": "/gestor/static/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
